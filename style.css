@@ -1,0 +1,48 @@
+/* Общий стиль сайта GreenMoon: тёплый графит и янтарь, как в Sentinel. Без внешних шрифтов и скриптов. */
+:root {
+  --bg: #1d1b19;
+  --card: #262320;
+  --text: #ece6dd;
+  --text2: #b9b0a4;
+  --line: rgba(255, 240, 225, .08);
+  --accent: #e8893a;
+}
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) {
+    --bg: #f6f2ec;
+    --card: #ffffff;
+    --text: #23201d;
+    --text2: #5f574e;
+    --line: rgba(0, 0, 0, .08);
+    --accent: #b85f17;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: 16px/1.6 "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+}
+main { max-width: 760px; margin: 0 auto; padding: 48px 16px 64px; }
+h1 { font-size: 32px; line-height: 1.2; margin: 0 0 8px; }
+h2 { font-size: 21px; margin: 36px 0 8px; }
+h3 { font-size: 17px; margin: 24px 0 4px; }
+p, li { color: var(--text2); }
+strong { color: var(--text); }
+a { color: var(--accent); }
+code { font-family: Consolas, "Cascadia Mono", monospace; font-size: 14px; overflow-wrap: anywhere; }
+.lead { font-size: 18px; margin: 0 0 24px; }
+.muted { font-size: 14px; }
+.card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 20px 22px;
+  margin: 16px 0;
+}
+.card h3 { margin-top: 0; }
+nav { font-size: 14px; margin-bottom: 32px; }
+nav a { text-decoration: none; margin-right: 16px; }
+hr { border: 0; border-top: 1px solid var(--line); margin: 48px 0; }
+footer { font-size: 14px; color: var(--text2); margin-top: 48px; }
