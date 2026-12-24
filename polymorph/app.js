@@ -5,9 +5,9 @@
    Правки не трогают исходную версию: хранится только разница
      c — сдвинутые ноты {имя:[секунда, высота, длина]},
      x — удалённые, a — добавленные [имя, образец, секунда, высота, длина].
-   «Моя версия» лежит в этом браузере, а ссылкой её можно отдать другому.
+   Набор «Мои правки» лежит в этом браузере, а ссылкой его можно отдать другому.
    ===================================================================== */
-import {Engine,FIELDS} from './engine.js?cbe2a0de';
+import {Engine,FIELDS} from './engine.js?d3d174b6';
 const $=i=>document.getElementById(i), esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'), PUB='https://greenmoongame.github.io/polymorph/', HOST=location.hostname.endsWith('github.io');       // на сайте к лентам приписываем отпечаток, чтобы браузер не подсунул старую из кэша
 const LS={get(k){ try{ return JSON.parse(localStorage.getItem(k)); }catch{ return null; } }, set(k,v){ try{ v?localStorage.setItem(k,JSON.stringify(v)):localStorage.removeItem(k); }catch{} }};
 const blank=()=>({c:{},x:[],a:[]}), count=e=>e?Object.keys(e.c).length+e.x.length+e.a.length:0;
@@ -49,17 +49,31 @@ function commit(before,list){ undo.push(before); if(undo.length>200) undo.shift(
 function save(){ if(set=='mine') LS.set(key(),count(sets.mine)?sets.mine:null); }
 function step(from,to){ if(!from.length) return; to.push(JSON.stringify(sets[set])); const old=notes; sets[set]=JSON.parse(from.pop()); apply(); swap(old); save(); sel.clear(); drawLib(); layout(); buttons(); }
 function swap(old){ for(const n in E.stems){ const st=E.stems[n]; st.P=song.places[n]; const by=new Map(notes[n].map(o=>[o.id,o])); for(const v of [...st.voices]){ const o=by.get(v.e.id); if(o&&!o.x&&near(o.t,v.e.t)&&near(o.m,v.e.m)) v.e=o; else E.kill(v); } for(const o of notes[n]){ const p=old[n].find(q=>q.id==o.id); if(!p||p.x!=o.x||!near(p.t,o.t)||!near(p.m,o.m)) E.touch(n,o); } } }
-// первая правка исходной версии сама заводит «Мою»; если «Моя» уже есть — переключаемся на неё, чтобы ничего не затереть
-function mine(){ if(set!='orig') return true; if(count(sets.mine)){ choose('mine'); say('Правки живут в «Моей версии», переключила на неё.'); return false; } set='mine'; sets.mine=blank(); undo=[]; redo=[]; drawLib(); return true; }
+// первая правка сама заводит набор «Мои правки»; если он уже есть — включаем его, чтобы ничего не затереть
+function mine(){ if(set!='orig') return true; if(count(sets.mine)){ choose('mine'); say('У тебя уже есть правки, включила их. Теперь можно двигать дальше.'); return false; } set='mine'; sets.mine=blank(); undo=[]; redo=[]; drawLib(); return true; }
 const pack=o=>btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(o)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''), unpack=s=>JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0))));
 
-function drawLib(){ const plural=n=>n%10==1&&n%100!=11?'правка':n%10>1&&n%10<5&&(n%100<10||n%100>20)?'правки':'правок';
-  $('lib').innerHTML=lib.map(c=>`<div class="comp"><h2>${esc(c.title)}</h2><div class="vs">${c.versions.map(v=>`<button class="v" data-v="${esc(v.id)}" data-s="orig" aria-pressed="${v==ver&&set=='orig'}"><time>${esc(v.date)}</time><b>${esc(v.title)}</b><span>${esc(v.note)}</span></button>${(n=>n||(v==ver&&set=='mine')?`<button class="v my" data-v="${esc(v.id)}" data-s="mine" aria-pressed="${v==ver&&set=='mine'}"><b>Моя версия</b><span>${esc(v.title)} и ${n} ${plural(n)}</span></button>`:'')(v==ver?count(sets.mine):stored(v))}${v==ver&&sets.link?`<button class="v my" data-v="${esc(v.id)}" data-s="link" aria-pressed="${set=='link'}"><b>По ссылке</b><span>${count(sets.link)} ${plural(count(sets.link))} от того, кто прислал</span></button>`:''}`).join('')}</div>${set!='orig'&&count(sets[set])?`<div class="my2"><button class="btn" id="share">Скопировать ссылку на правки</button><button class="btn" id="reset">Сбросить</button></div>`:''}</div>`).join(''); }
-$('lib').onclick=async e=>{ const b=e.target.closest('button'); if(!b||!ver) return;
-  if(b.id=='share'){ const u=PUB+'#e='+pack({v:ver.id,e:sets[set]}); try{ await navigator.clipboard.writeText(u); say('Ссылка скопирована. По ней откроется версия с этими правками.'); }catch{ prompt2(u); } return; }
-  if(b.id=='reset'){ if(!b.dataset.sure){ b.dataset.sure=1; b.textContent='Точно сбросить?'; setTimeout(()=>{ if(b.isConnected){ delete b.dataset.sure; b.textContent='Сбросить'; } },3500); return; } if(set=='mine'){ sets.mine=blank(); LS.set(key(),null); } else sets.link=null; choose('orig'); return; }
-  const v=comp.versions.find(v=>v.id==b.dataset.v); if(v!=ver){ say('Открываю: '+v.title); await setVersion(v,b.dataset.s); say(v.title+'. '+v.note); } else if(b.dataset.s!=set) choose(b.dataset.s); };
-function prompt2(u){ const i=document.createElement('input'); i.value=u; i.readOnly=true; i.className='btn'; i.style.width='100%'; document.querySelector('.my2').append(i); i.select(); say('Скопируй ссылку из поля слева.'); }
+// Слева — только список композиций. Всё, что нужно редко (ссылка на правки, сброс, прошлые версии), лежит в меню «Ещё» у нот.
+// Первая версия в library.json считается нынешней, остальные — архив.
+function drawLib(){
+  $('lib').innerHTML=lib.map(c=>`<button class="comp" data-c="${esc(c.id)}" aria-current="${c==comp}">${esc(c.title)}</button>`).join('');
+  const now=comp.versions[0], n=count(sets.mine), has=set!='orig'&&count(sets[set]);
+  $('edits').innerHTML=(sets.link?`<button class="btn" data-s="link" aria-pressed="${set=='link'}">Правки по ссылке: ${count(sets.link)}</button>`:'')+`<button class="btn" data-s="mine" aria-pressed="${set=='mine'}" title="Включить или выключить мои правки" ${n?'':'disabled'}>Мои правки${n?': '+n:''}</button>`;
+  $('more').classList.toggle('old',ver!=now); $('more').firstElementChild.textContent=ver==now?'Ещё':'Архив: '+ver.title;
+  $('menu').innerHTML=(ver==now?'':`<button data-v="${esc(now.id)}"><b>Вернуться к нынешней музыке</b></button>`)
+    +`<button id="share" ${has?'':'disabled'}>Скопировать ссылку на правки</button><button id="reset" ${has?'':'disabled'}>Сбросить правки</button>`
+    +(comp.versions.length>1?'<h3>Прошлые версии</h3>':'')+comp.versions.slice(1).map(v=>{ const k=v==ver?n:stored(v); return `<button data-v="${esc(v.id)}" aria-pressed="${v==ver}"><b>${esc(v.title)}</b><span>${esc(v.note)}${k?`. Твоих правок: ${k}`:''}</span></button>`; }).join('');
+}
+const openVer=async v=>{ if(v==ver) return; say('Открываю'); await setVersion(v,'orig'); say(v==comp.versions[0]?comp.places[place]?.[2]||'':'Из архива: '+v.title); };
+$('lib').onclick=e=>{ if(e.target.closest('.comp')&&ver) openVer(comp.versions[0]); };                                                              // щелчок по композиции всегда возвращает к нынешней музыке
+$('edits').onclick=e=>{ const b=e.target.closest('button'); if(b) choose(set==b.dataset.s?'orig':b.dataset.s); };
+$('menu').onclick=async e=>{ const b=e.target.closest('button'); if(!b||!ver) return;
+  if(b.id=='share'){ const u=PUB+'#e='+pack({v:ver.id,e:sets[set]}); try{ await navigator.clipboard.writeText(u); $('more').open=false; say('Ссылка скопирована. По ней откроется музыка с этими правками.'); }catch{ prompt2(u); } return; }
+  if(b.id=='reset'){ if(!b.dataset.sure){ b.dataset.sure=1; b.textContent='Точно сбросить? Вернуть их будет нельзя'; setTimeout(()=>{ if(b.isConnected){ delete b.dataset.sure; b.textContent='Сбросить правки'; } },3500); return; } if(set=='mine'){ sets.mine=blank(); LS.set(key(),null); } else sets.link=null; $('more').open=false; choose('orig'); return; }
+  $('more').open=false; await openVer(comp.versions.find(v=>v.id==b.dataset.v)); };
+document.addEventListener('pointerdown',e=>{ if(!e.target.closest('#more')) $('more').open=false; });                                                 // щелчок мимо закрывает меню
+$('more').onkeydown=e=>{ if(e.key=='Escape'){ $('more').open=false; $('more').firstElementChild.focus(); } };
+function prompt2(u){ const i=document.createElement('input'); i.value=u; i.readOnly=true; i.className='btn'; i.style.width='100%'; $('menu').append(i); i.select(); say('Скопируй ссылку из поля в меню.'); }
 
 // ---------- места и постройки ----------
 const shown=()=>[...(comp.order.includes(place)?[place]:[]),...Object.keys(comp.extra).filter(n=>built[n]&&comp.extra[n]==place),...comp.always];
@@ -124,7 +138,7 @@ cv.onpointermove=e=>{ const [x,y]=at(e); if(!drag){ const f=find(x,y); cv.style.
   const dt=(x-drag.x0)/W*span(); if(!drag.moved&&Math.abs(x-drag.x0)<4&&Math.abs(y-drag.y0)<4) return; drag.moved=true; cv.style.cursor='grabbing';
   if(drag.mode=='len'){ const q=snap(dt); for(const [n,[,,d]] of drag.from) n.d=Math.max(.08,d+q); return; }
   const q=snap(dt), r=drag.r, semi=r.on&&!r.hit?Math.round((drag.y0-y)/((r.h-6)/(r.hi-r.lo+1))):0; for(const [n,[t,m]] of drag.from){ n.t=wrap(t+q); if(!isHit(n.st,n)) n.m=Math.max(12,Math.min(115,m+semi)); } if(semi!=drag.semi){ drag.semi=semi; E.audition(drag.o.st,drag.o); } };
-cv.onpointerup=cv.onpointercancel=()=>{ const d=drag; drag=null; if(!d) return; if((d.mode=='move'||d.mode=='len')){ if(d.moved) commit(d.before,[...d.from.keys()]); else if(set=='mine'&&!count(sets.mine)){ set='orig'; drawLib(); } } buttons(); };        // просто щёлкнули — «Моя версия» не заводится
+cv.onpointerup=cv.onpointercancel=()=>{ const d=drag; drag=null; if(!d) return; if((d.mode=='move'||d.mode=='len')){ if(d.moved) commit(d.before,[...d.from.keys()]); else if(set=='mine'&&!count(sets.mine)){ set='orig'; drawLib(); } } buttons(); };        // просто щёлкнули — набор правок не заводится
 const clone=o=>{ const q={...o,id:'a'+(++newId),src:o.src||o.id,ed:true}; notes[o.st].push(q); return q; };
 cv.ondblclick=e=>{ const [x,y]=at(e); if(!ready||y<26||find(x,y)) return; const r=rowAt(y); if(!r) return; if(!mine()) return; const t=wrap(unit()?Math.floor(TT(x)/unit())*unit():TT(x)), L=notes[r.n].filter(o=>o.l==r.i&&!o.x); if(!L.length) return; const s=L.reduce((a,b)=>Math.abs(b.t-t)<Math.abs(a.t-t)?b:a), before=JSON.stringify(sets[set]), q=clone(s); q.t=t; if(!r.hit&&r.on) q.m=Math.round(r.hi-(y-r.y-3)/((r.h-6)/(r.hi-r.lo+1))+.5); if(r.hit) q.s=s.s; sel=new Set([q]); commit(before,[q]); E.audition(q.st,q); };
 cv.addEventListener('wheel',e=>{ const d=e.shiftKey?e.deltaY||e.deltaX:Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:0; if(!d||!song) return; e.preventDefault(); view.t=Math.max(0,Math.min(song.loop-span(),view.t+d/W*span())); dirty=true; },{passive:false});

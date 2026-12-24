@@ -37,12 +37,16 @@ input[type=range]{accent-color:var(--glow)}
 .app{display:grid;grid-template-columns:252px minmax(0,1fr)}
 aside{padding:20px 16px 30px 18px;border-right:1px solid var(--edge);background:#0f1412;position:sticky;top:0;align-self:start;height:100vh;overflow-y:auto}
 aside h1{font-size:25px;margin-bottom:14px}
-.comp h2{font-size:21px;margin:0 0 8px}
-.v{display:block;width:100%;text-align:left;padding:9px 12px;margin-bottom:6px;border:1px solid var(--edge);border-radius:3px;background:var(--stone);line-height:1.3}
-.v b{font-size:17px}.v time{float:right;color:var(--dim);font-size:14px;margin-top:2px}.v span{display:block;color:var(--dim);font-size:15px}
-.v[aria-pressed=true]{background:#24302c;border-color:var(--glow)}.v.my b{color:var(--mine)}.v.my[aria-pressed=true]{border-color:var(--mine)}
-.my2{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}.my2 .btn{font-size:15px;min-height:36px;padding:3px 10px}
-@media(max-width:900px){.app{grid-template-columns:minmax(0,1fr)}aside{position:static;height:auto;border-right:0;border-bottom:1px solid var(--edge);padding:14px 16px}aside h1{display:none}#lib .vs{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}.v{flex:0 0 220px;margin:0}.my2{margin-top:8px}}
+.comp{display:block;width:100%;text-align:left;min-height:46px;padding:8px 12px;margin-bottom:6px;border:1px solid var(--edge);border-radius:3px;background:var(--stone);font:19px/1.2 Forum,Georgia,serif}
+.comp[aria-current=true]{background:#24302c;border-color:var(--glow)}
+/* меню «Ещё»: ссылка на правки, сброс и архив прошлых версий; закрыто, пока не откроешь */
+.more{position:relative;margin-left:auto}.more summary{list-style:none;cursor:pointer;display:flex;align-items:center;color:var(--dim)}.more summary::-webkit-details-marker{display:none}.more summary::after{content:'▾';margin-left:7px}
+.more.old summary{color:var(--ink);border-color:var(--glow)}
+.menu{position:absolute;right:0;top:calc(100% + 6px);z-index:6;width:min(310px,88vw);padding:8px;background:#0f1412;border:1px solid var(--edge);border-radius:3px;box-shadow:0 12px 30px #000b}
+.menu h3{margin:12px 8px 4px;font:400 17px Forum,Georgia,serif;color:var(--dim)}
+.menu button{display:block;width:100%;text-align:left;padding:8px;border:0;border-radius:3px;background:none;line-height:1.25}.menu button:not(:disabled):hover,.menu button[aria-pressed=true]{background:#24302c}.menu span{display:block;color:var(--dim);font-size:15px}
+#edits{display:contents}#edits .btn[aria-pressed=true]{border-color:var(--mine);color:var(--mine);background:#2a211b}
+@media(max-width:900px){.app{grid-template-columns:minmax(0,1fr)}aside{position:static;height:auto;border-right:0;border-bottom:1px solid var(--edge);padding:14px 16px}aside h1{display:none}#lib{display:flex;gap:8px;overflow-x:auto}.comp{width:auto;flex:none;margin:0}}
 @media(max-width:1400px){.lf{flex-direction:column;align-items:flex-start;gap:0}.rt{flex-direction:column;align-items:flex-end;gap:2px}}
 @media(max-width:700px){.bar{grid-template-columns:minmax(0,1fr) auto;padding:8px 12px}.rt{display:none}.tr{order:-1;grid-column:1/-1;justify-self:center}.lf{grid-column:1/-1;flex-direction:row;align-items:center;gap:12px}#clock{min-width:6.6em;font-size:20px}}
 </style></head><body>
@@ -112,9 +116,10 @@ aside h1{font-size:25px;margin-bottom:14px}
 </style>
 <div class="tools"><h2>По нотам</h2><button class="btn" id="undo" title="Ctrl+Z" disabled>Отменить</button><button class="btn" id="redo" title="Ctrl+Shift+Z" disabled>Вернуть</button><button class="btn" id="dup" title="Ctrl+D" disabled>Копия</button><button class="btn" id="del" title="Delete" disabled>Удалить</button>
 <label>Сетка <select id="snap" class="btn"><option value="1">восьмая</option><option value="0.5">шестнадцатая</option><option value="0">свободно</option></select></label>
-<div class="seg" id="zoom" role="group" aria-label="Сколько тактов видно"></div></div>
+<div class="seg" id="zoom" role="group" aria-label="Сколько тактов видно"></div>
+<span id="edits"></span><details class="more" id="more"><summary class="btn">Ещё</summary><div class="menu" id="menu"></div></details></div>
 <div class="ed"><div id="rows"></div><canvas id="cv" tabindex="0" aria-label="Ноты текущего места"></canvas></div>
-<p class="hint">Тяни ноту вбок, чтобы сдвинуть её во времени. Щёлкни по названию инструмента: дорожка раскроется, и ноту можно будет тянуть вверх и вниз, меняя высоту. Правый край ноты меняет длину. Двойной щелчок по пустому месту ставит новую ноту, рамкой можно выделить несколько, с Alt тянется копия. Пробел включает и ставит на паузу, Ctrl+Z отменяет. Рамка на шкале вверху показывает, какой кусок сейчас виден в нотах. Исходная версия не портится: правки ложатся в «Мою версию» слева.</p>
+<p class="hint">Тяни ноту вбок, чтобы сдвинуть её во времени. Щёлкни по названию инструмента: дорожка раскроется, и ноту можно будет тянуть вверх и вниз, меняя высоту. Правый край ноты меняет длину. Двойной щелчок по пустому месту ставит новую ноту, рамкой можно выделить несколько, с Alt тянется копия. Пробел включает и ставит на паузу, Ctrl+Z отменяет. Рамка на шкале вверху показывает, какой кусок сейчас виден в нотах. Исходная музыка не портится: кнопка «Мои правки» включает и выключает всё, что ты изменил.</p>
 </main></div>
-<script type="module" src="app.js?cbe2a0de"></script>
+<script type="module" src="app.js?d3d174b6"></script>
 </body></html>
