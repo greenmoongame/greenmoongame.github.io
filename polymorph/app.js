@@ -7,14 +7,14 @@
      x — удалённые, a — добавленные [имя, образец, секунда, высота, длина].
    «Моя версия» лежит в этом браузере, а ссылкой её можно отдать другому.
    ===================================================================== */
-import {Engine,FIELDS} from './engine.js?0ff2e4e0';
+import {Engine,FIELDS} from './engine.js?a9b50d57';
 const $=i=>document.getElementById(i), esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'), PUB='https://greenmoongame.github.io/polymorph/', HOST=location.hostname.endsWith('github.io');       // на сайте к лентам приписываем размер, чтобы браузер не подсунул старую из кэша
 const LS={get(k){ try{ return JSON.parse(localStorage.getItem(k)); }catch{ return null; } }, set(k,v){ try{ v?localStorage.setItem(k,JSON.stringify(v)):localStorage.removeItem(k); }catch{} }};
 const blank=()=>({c:{},x:[],a:[]}), count=e=>e?Object.keys(e.c).length+e.x.length+e.a.length:0;
 let lib=[],comp,ver,song,E,ctx,ready=false, place='', built={}, asked='', set='orig', sets={orig:blank(),mine:blank(),link:null}, notes={}, sel=new Set(), undo=[], redo=[], mix={}, open=new Set(), rows=[], H=0, view={t:0,bars:8}, drag=null, dirty=true, newId=0;
 
 // ---------- загрузка ----------
-const say=t=>$('say').textContent=t, key=()=>`gm-studio:${comp.id}/${ver.id}`;
+const mmss=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0'), say=t=>$('say').textContent=t, key=()=>`gm-studio:${comp.id}/${ver.id}`;
 let got=0; const need=async n=>{ if(E.packs[n]) return; await E.load(n,'packs/'+n,b=>{ got+=b; },HOST?'?'+comp.bytes[n]:''); };
 async function boot(){ try{
   lib=await (await fetch('library.json',{cache:'no-cache'})).json(); comp=lib[0]; let link=null;
@@ -75,7 +75,7 @@ function buttons(){ const p=E?.playing, mid=!p&&E?.pos0>0; $('bPlay').disabled=$
 $('bPlay').onclick=()=>{ if(!E.playing) E.play(); buttons(); }; $('bPause').onclick=()=>{ E.playing?E.pause():E.pos0>0&&E.play(); buttons(); }; $('bStop').onclick=()=>{ E.stop(); view.t=0; buttons(); };
 $('vol').oninput=()=>E&&(E.out.gain.value=+$('vol').value); $('fade').oninput=()=>{ const v=+$('fade').value; if(E) E.fade=v; $('fo').textContent=v.toFixed(1).replace('.',',')+' с'; };
 function seek(t){ if(!ready) return; E.seek(Math.max(0,Math.min(song.loop-.001,t))); follow(true); buttons(); }
-function drawParts(){ $('line').insertAdjacentHTML('afterbegin',comp.parts.map(([a,b],i)=>`<div><b>${esc(a)}</b><span>${esc(b)}</span>${comp.claps.includes((i+1)*comp.bars/comp.parts.length)?'<i></i>':''}</div>`).join('')); $('line').style.gridTemplateColumns=`repeat(${comp.parts.length},1fr)`; }
+function drawParts(){ $('line').insertAdjacentHTML('afterbegin',comp.parts.map(([a,b],i)=>`<div><b>${esc(a)}<time>${mmss(i*song.loop/comp.parts.length)}</time></b><span>${esc(b)}</span>${comp.claps.includes((i+1)*comp.bars/comp.parts.length)?'<i></i>':''}</div>`).join('')); $('line').style.gridTemplateColumns=`repeat(${comp.parts.length},1fr)`; }
 $('line').onpointerdown=e=>{ const L=$('line'), f=v=>{ const r=L.getBoundingClientRect(); seek((v.clientX-r.left)/r.width*song.loop); }; if(!ready) return; L.setPointerCapture(e.pointerId); f(e); L.onpointermove=f; L.onpointerup=L.onpointercancel=()=>L.onpointermove=null; };
 
 // ---------- дорожки ----------

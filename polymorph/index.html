@@ -24,17 +24,18 @@ input[type=range]{accent-color:var(--glow)}
 .btn[aria-pressed=true]{border-color:var(--glow);background:#24302c}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
-.bar{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:10px 22px;flex-wrap:wrap;padding:10px 18px;background:#101614;border-bottom:1px solid var(--edge)}
+.bar{position:sticky;top:0;z-index:5;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:8px 24px;padding:8px 18px;background:color-mix(in srgb,var(--glow) 13%,#202a27)}
 .tr{display:flex;gap:6px}
-.tr button{width:52px;height:46px;display:grid;place-items:center;border:1px solid var(--edge);background:var(--stone);border-radius:3px}
+.tr button{width:58px;height:46px;display:grid;place-items:center;border:1px solid #ffffff24;background:#0f1513;border-radius:3px}
 .tr button[aria-pressed=true]{background:var(--glow);border-color:var(--glow);color:#0b100e}
 .tr svg{width:20px;height:20px;fill:currentColor}
-#clock{font-size:25px;font-family:Forum,Georgia,serif;font-variant-numeric:tabular-nums;min-width:8.6em}#clock small{font:15px 'Alegreya Sans',sans-serif;color:var(--dim);margin-left:8px}
-.bar label{display:flex;align-items:center;gap:9px;color:var(--dim)}.bar label input{width:104px}.bar output{min-width:3em;color:var(--ink)}
-#say{flex:1 1 220px;color:var(--dim)}
+.lf{display:flex;align-items:center;gap:18px}.rt{display:flex;align-items:center;justify-content:flex-end;gap:20px}
+#clock{white-space:nowrap;font-size:25px;font-family:Forum,Georgia,serif;font-variant-numeric:tabular-nums;min-width:7.6em}#clock small{font:15px 'Alegreya Sans',sans-serif;color:#c3cac3;margin-left:8px}
+.bar label{display:flex;align-items:center;gap:9px;color:#d3d8d0}.bar label input{width:100px}.bar output{min-width:2.9em;color:var(--ink)}
+#say{color:#c3cac3;font-size:15px;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 
 .app{display:grid;grid-template-columns:252px minmax(0,1fr)}
-aside{padding:20px 16px 30px 18px;border-right:1px solid var(--edge);background:#0f1412;position:sticky;top:67px;align-self:start;height:calc(100vh - 67px);overflow-y:auto}
+aside{padding:20px 16px 30px 18px;border-right:1px solid var(--edge);background:#0f1412;position:sticky;top:0;align-self:start;height:100vh;overflow-y:auto}
 aside h1{font-size:25px;margin-bottom:14px}
 .comp h2{font-size:21px;margin:0 0 8px}
 .v{display:block;width:100%;text-align:left;padding:9px 12px;margin-bottom:6px;border:1px solid var(--edge);border-radius:3px;background:var(--stone);line-height:1.3}
@@ -42,16 +43,9 @@ aside h1{font-size:25px;margin-bottom:14px}
 .v[aria-pressed=true]{background:#24302c;border-color:var(--glow)}.v.my b{color:var(--mine)}.v.my[aria-pressed=true]{border-color:var(--mine)}
 .my2{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}.my2 .btn{font-size:15px;min-height:36px;padding:3px 10px}
 @media(max-width:900px){.app{grid-template-columns:minmax(0,1fr)}aside{position:static;height:auto;border-right:0;border-bottom:1px solid var(--edge);padding:14px 16px}aside h1{display:none}#lib .vs{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}.v{flex:0 0 220px;margin:0}.my2{margin-top:8px}}
-@media(max-width:700px){.bar{gap:8px 14px;padding:8px 12px}#clock{min-width:0;font-size:22px}.bar label{display:none}#say{flex-basis:100%;font-size:14.5px;line-height:1.25}}
+@media(max-width:1400px){.lf{flex-direction:column;align-items:flex-start;gap:0}.rt{flex-direction:column;align-items:flex-end;gap:2px}}
+@media(max-width:700px){.bar{grid-template-columns:minmax(0,1fr) auto;padding:8px 12px}.rt{display:none}.tr{order:-1;grid-column:1/-1;justify-self:center}.lf{grid-column:1/-1;flex-direction:row;align-items:center;gap:12px}#clock{min-width:6.6em;font-size:20px}}
 </style></head><body>
-
-<div class="bar">
-<div class="tr"><button id="bPlay" aria-label="Играть" title="Играть (пробел)" disabled><svg viewBox="0 0 20 20"><path d="M4 2.5v15l13-7.5z"/></svg></button><button id="bPause" aria-label="Пауза" title="Пауза (пробел)" disabled><svg viewBox="0 0 20 20"><path d="M4 3h4.4v14H4zM11.6 3H16v14h-4.4z"/></svg></button><button id="bStop" aria-label="Стоп" title="Стоп: вернуться в начало" disabled><svg viewBox="0 0 20 20"><path d="M3.5 3.5h13v13h-13z"/></svg></button></div>
-<div id="clock">0:00</div>
-<label>Громкость<input id="vol" type="range" min="0" max="1" step="0.01" value="0.85"></label>
-<label title="За сколько секунд одно место перетекает в другое">Переход<input id="fade" type="range" min="0.3" max="5" step="0.1" value="1.8"><output id="fo">1,8 с</output></label>
-<div id="say" role="status">Загрузка</div>
-</div>
 
 <div class="app">
 <aside><h1>Композиции</h1><div id="lib"></div></aside>
@@ -59,7 +53,7 @@ aside h1{font-size:25px;margin-bottom:14px}
 
 <style>
 .scene{position:relative;background:linear-gradient(#0a0f12,#10181a 60%,#0c100f)}
-.scene svg{display:block;width:100%;height:clamp(150px,23vw,270px)}
+.scene svg{display:block;width:100%;height:clamp(150px,23vw,320px)}
 .b{cursor:pointer;color:#1d2623;transition:color .6s}.b:hover{color:#2d3a35}.b .win{fill:var(--c);opacity:.22;transition:opacity 1.2s}.b.on .win{opacity:1}.b.on{color:#26322e}
 .pl{display:flex;flex-wrap:wrap;gap:7px;padding:12px 18px 0}
 .pl button{min-height:46px;flex:1 1 118px;padding:4px 10px;background:var(--stone);border:1px solid var(--edge);border-radius:3px;line-height:1.15}
@@ -67,28 +61,35 @@ aside h1{font-size:25px;margin-bottom:14px}
 .pl .x{flex:0 1 auto;border-style:dashed}.pl .x[aria-pressed=true]{background:#24302c;color:var(--ink);border:1px solid var(--c);font-weight:500}
 .line{position:relative;display:grid;grid-template-columns:repeat(4,1fr);gap:3px;margin:12px 18px 0;cursor:pointer;touch-action:pan-y;user-select:none}
 .line>div:not([id]){position:relative;min-height:46px;padding:5px 9px;background:var(--stone);line-height:1.2;font-size:14.5px;overflow:hidden}
-.line b{display:block;font-size:15.5px}.line span{color:var(--dim)}
-.line i{position:absolute;top:0;bottom:0;width:5px;left:87.5%;background:repeating-linear-gradient(90deg,var(--ink) 0 2px,transparent 2px 3px);opacity:.55}
+.line b{display:block;font-size:15.5px}.line span{display:block;color:var(--dim);padding-right:48px}
+.line b time{font-weight:400;color:var(--dim);margin-left:7px}
+.line i{position:absolute;inset:0;pointer-events:none;font-style:normal}.line i::before{content:'';position:absolute;left:87.5%;top:9px;width:9px;height:10px;border:solid var(--ink);border-width:0 3px;opacity:.8}.line i::after{content:'хлопки';position:absolute;right:7px;bottom:6px;font-size:13px;color:var(--dim)}
 #win{position:absolute;top:-3px;bottom:-3px;border:1px solid var(--glow);border-radius:2px;pointer-events:none;opacity:.8}
 #head{position:absolute;top:-5px;bottom:-5px;width:2px;background:var(--ink);pointer-events:none}
-@media(max-width:700px){.line span{display:none}.line>div:not([id]){min-height:34px}.pl,.tools{padding-inline:12px!important}.line{margin-inline:12px}}
+@media(max-width:700px){.line span,.line b time,.line i::after{display:none}.line>div:not([id]){min-height:34px}.pl,.tools{padding-inline:12px!important}.line{margin-inline:12px}}
 </style>
 <section class="scene" id="scene">
-<svg viewBox="0 90 1200 380" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+<svg viewBox="-300 90 1800 338" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
 <defs><radialGradient id="g"><stop offset="0" stop-color="var(--glow)" stop-opacity=".5"/><stop offset="1" stop-color="var(--glow)" stop-opacity="0"/></radialGradient>
 <linearGradient id="f" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="var(--glow)" stop-opacity="0"/><stop offset="1" stop-color="var(--glow)" stop-opacity=".3"/></linearGradient></defs>
 <circle cx="930" cy="152" r="130" fill="url(#g)"/><circle cx="930" cy="152" r="30" fill="#dfe6e2" opacity=".85"/><circle cx="920" cy="146" r="6" fill="#b9c4c0" opacity=".6"/><circle cx="939" cy="161" r="8" fill="#b9c4c0" opacity=".5"/>
-<path d="M0 330 90 250 150 285 250 190 330 262 420 150 505 215 600 88 700 205 790 150 880 245 985 185 1080 262 1200 210V470H0Z" fill="#121a19"/>
+<path d="M-300 470V250L-190 300-90 220 1 330V470zM1199 470V210L1290 290 1380 215 1500 300V470z" fill="#121a19"/><path d="M0 330 90 250 150 285 250 190 330 262 420 150 505 215 600 88 700 205 790 150 880 245 985 185 1080 262 1200 210V470H0Z" fill="#121a19"/>
 <ellipse id="halo" cx="600" cy="300" rx="230" ry="190" fill="url(#g)" style="transition:cx 1.6s,cy 1.6s"/>
 <g class="b" data-p="castle" data-at="600,240" style="--c:#e2b85c" fill="currentColor"><path d="M480 372V250l14-34 14 34v26h16V196l17-52 17 52v34h16v-92l26-74 26 74v92h16v-34l17-52 17 52v80h16v-26l14-34 14 34v122Z"/><g class="win"><path d="M592 372v-46q8-20 16 0v46zM596 176v-24q4-10 8 0v24zM537 232v-20q4-9 8 0v20zM655 232v-20q4-9 8 0v20zM556 300v-22q5-11 10 0v22zM634 300v-22q5-11 10 0v22zM492 290v-18q3-8 6 0v18zM702 290v-18q3-8 6 0v18z"/></g></g>
 <g class="b" data-p="collector" data-at="296,310" style="--c:#45e394" fill="currentColor"><path d="M212 392V290h12l8-30 8 30h14v-34l42-56 42 56v34h14l8-30 8 30h12v102Z"/><path d="M196 392V268h10v124zM180 392v-92h9v92zM386 392V252h11v140zM404 392v-98h9v98zM160 312h46v8h-46zM386 306h50v8h-50z"/><g class="win"><path d="M279 392v-24h34v24zM296 278c-22 0-30 22-30 44s12 40 30 40 30-18 30-40-8-44-30-44zM292 230q4-9 8 0v24h-8zM229 330q3-7 6 0v26h-6zM357 330q3-7 6 0v26h-6z"/></g></g>
 <g class="b" data-p="graveyard" data-at="930,340" style="--c:#efe5c4" fill="currentColor"><path d="M800 398v-62h10v-10l52-30 52 30v10h10v62Z"/><path d="M930 398q-10-96 34-128-18 44-8 128zM962 398q-6-84 36-112-18 42-10 112zM994 398q-2-66 34-90-16 36-10 90zM1022 398q2-46 28-64-12 28-8 64z"/><path d="M764 398v-26q8-14 16 0v26zM736 400v-20h-7v-6h7v-8h6v8h7v6h-7v20z"/><g class="win"><path d="M850 398v-38q12-20 24 0v38zM822 380v-18q4-8 8 0v18zM894 380v-18q4-8 8 0v18z"/><path d="M930 398q-10-96 34-128-30 40-22 128zM962 398q-6-84 36-112-28 40-24 112zM994 398q-2-66 34-90-26 34-22 90z" opacity=".55"/></g></g>
 <g class="b" data-p="slaughter" data-at="1110,330" style="--c:#e0452f" fill="currentColor"><path d="M1044 420v-74l26-20v20l26-20v20l26-20v20l26-20v94Z"/><path d="M1060 330v-86h14v86zM1086 330v-112h16v112zM1150 420v-120h12v-10h10v10h12v120z"/><path d="M1054 236h26v8h-26zM1081 210h26v8h-26z"/><g class="win"><path d="M1056 392v-22h14v22zM1080 392v-22h14v22zM1104 392v-22h14v22zM1128 392v-22h14v22zM1158 344v-20h16v20z"/></g></g>
-<g class="b" data-p="city" data-at="600,370" style="--c:#a9c3d6" fill="currentColor"><path d="M0 470V404q90-26 200-14 210 20 330-14 160-20 270 18 200 24 400 26v50Z"/><path d="M440 392v-24l13-15 13 15v24zM470 388v-18l10-12 10 12v18zM712 386v-22l12-14 12 14v22zM744 390v-16l9-11 9 11v16zM100 400v-22l12-16 12 16v22zM132 396v-16l9-12 9 12v16zM590 398v-14l10-12 10 12v14z"/><g class="win"><path d="M449 382v-10h7v10zM477 382v-7h6v7zM720 378v-9h7v9zM750 384v-6h5v6zM108 392v-9h7v9zM138 390v-6h5v6zM597 394v-6h6v6z"/></g></g>
-<rect y="352" width="1200" height="118" fill="url(#f)" opacity=".5" pointer-events="none"/>
+<g class="b" data-p="city" data-at="600,370" style="--c:#a9c3d6" fill="currentColor"><path d="M-300 404h301v66h-301zM1199 420h301v50h-301z"/><path d="M0 470V404q90-26 200-14 210 20 330-14 160-20 270 18 200 24 400 26v50Z"/><path d="M440 392v-24l13-15 13 15v24zM470 388v-18l10-12 10 12v18zM712 386v-22l12-14 12 14v22zM744 390v-16l9-11 9 11v16zM100 400v-22l12-16 12 16v22zM132 396v-16l9-12 9 12v16zM590 398v-14l10-12 10 12v14z"/><g class="win"><path d="M449 382v-10h7v10zM477 382v-7h6v7zM720 378v-9h7v9zM750 384v-6h5v6zM108 392v-9h7v9zM138 390v-6h5v6zM597 394v-6h6v6z"/></g></g>
+<rect x="-300" y="352" width="1800" height="78" fill="url(#f)" opacity=".5" pointer-events="none"/>
 </svg></section>
+<div class="bar">
+<div class="lf"><div id="clock">0:00</div><div id="say" role="status">Загрузка</div></div>
+<div class="tr"><button id="bPlay" aria-label="Играть" title="Играть (пробел)" disabled><svg viewBox="0 0 20 20"><path d="M4 2.5v15l13-7.5z"/></svg></button><button id="bPause" aria-label="Пауза" title="Пауза (пробел)" disabled><svg viewBox="0 0 20 20"><path d="M4 3h4.4v14H4zM11.6 3H16v14h-4.4z"/></svg></button><button id="bStop" aria-label="Стоп" title="Стоп: вернуться в начало" disabled><svg viewBox="0 0 20 20"><path d="M3.5 3.5h13v13h-13z"/></svg></button></div>
+<div class="rt"><label>Громкость<input id="vol" type="range" min="0" max="1" step="0.01" value="0.85"></label>
+<label title="За сколько секунд одно место перетекает в другое">Переход<input id="fade" type="range" min="0.3" max="5" step="0.1" value="1.8"><output id="fo">1,8 с</output></label></div>
+</div>
 <div class="pl" id="places"></div>
-<div class="line" id="line"><div id="win"></div><div id="head"></div></div>
+<div class="line" id="line"><div id="win" title="Рамка: этот кусок сейчас виден в нотах ниже"></div><div id="head"></div></div>
 
 <style>
 .tools{display:flex;flex-wrap:wrap;align-items:center;gap:7px;padding:20px 18px 10px}
@@ -113,7 +114,7 @@ aside h1{font-size:25px;margin-bottom:14px}
 <label>Сетка <select id="snap" class="btn"><option value="1">восьмая</option><option value="0.5">шестнадцатая</option><option value="0">свободно</option></select></label>
 <div class="seg" id="zoom" role="group" aria-label="Сколько тактов видно"></div></div>
 <div class="ed"><div id="rows"></div><canvas id="cv" tabindex="0" aria-label="Ноты текущего места"></canvas></div>
-<p class="hint">Тяни ноту вбок, чтобы сдвинуть её во времени. Щёлкни по названию инструмента: дорожка раскроется, и ноту можно будет тянуть вверх и вниз, меняя высоту. Правый край ноты меняет длину. Двойной щелчок по пустому месту ставит новую ноту, рамкой можно выделить несколько, с Alt тянется копия. Пробел включает и ставит на паузу, Ctrl+Z отменяет. Исходная версия не портится: правки ложатся в «Мою версию» слева.</p>
+<p class="hint">Тяни ноту вбок, чтобы сдвинуть её во времени. Щёлкни по названию инструмента: дорожка раскроется, и ноту можно будет тянуть вверх и вниз, меняя высоту. Правый край ноты меняет длину. Двойной щелчок по пустому месту ставит новую ноту, рамкой можно выделить несколько, с Alt тянется копия. Пробел включает и ставит на паузу, Ctrl+Z отменяет. Рамка на шкале вверху показывает, какой кусок сейчас виден в нотах. Исходная версия не портится: правки ложатся в «Мою версию» слева.</p>
 </main></div>
-<script type="module" src="app.js?0ff2e4e0"></script>
+<script type="module" src="app.js?a9b50d57"></script>
 </body></html>
