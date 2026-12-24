@@ -1,8 +1,77 @@
 [
  {
+  "id": "nosleep",
+  "title": "Город не спит",
+  "places": {
+   "town": [
+    "Город не спит",
+    "#a9c3d6",
+    "Скрипка поверх бега, вокруг тишина."
+   ]
+  },
+  "bars": 48,
+  "scene": true,
+  "light": "city",
+  "order": [
+   "town"
+  ],
+  "always": [],
+  "extra": {},
+  "lead": {
+   "town": 2
+  },
+  "parts": [
+   [
+    "Тишина",
+    "рояль и колыбельная",
+    8
+   ],
+   [
+    "Бег",
+    "просыпается, входит скрипка",
+    12
+   ],
+   [
+    "Вместе",
+    "полный оркестр",
+    8
+   ],
+   [
+    "Провал",
+    "почти пусто",
+    4
+   ],
+   [
+    "Вершина",
+    "та же мелодия, выше",
+    8
+   ],
+   [
+    "Отбой",
+    "бег рассыпается",
+    8
+   ]
+  ],
+  "tag": {
+   "town": "cfa294b1"
+  },
+  "bytes": {
+   "town": 7660714
+  },
+  "versions": [
+   {
+    "id": "v1",
+    "title": "Проба 1",
+    "date": "25.12.2026",
+    "note": "Бег и скрипка, вокруг них тишина",
+    "claps": [],
+    "file": "nosleep/v1.json"
+   }
+  ]
+ },
+ {
   "id": "polymorph",
   "title": "Полиморф города",
-  "scene": true,
   "places": {
    "base": [
     "Основа",
@@ -45,6 +114,8 @@
     ""
    ]
   },
+  "bars": 32,
+  "scene": true,
   "order": [
    "city",
    "castle",
@@ -61,17 +132,6 @@
   },
   "lead": {
    "city": 2
-  },
-  "bars": 32,
-  "tag": {
-   "base": "b753e76f",
-   "city": "a3412ea2",
-   "castle": "c5ce5ffe",
-   "collector": "59cfabe2",
-   "graveyard": "ad11b304",
-   "slaughter": "51e0d403",
-   "organ": "64b83591",
-   "choir": "ccbd3bb4"
   },
   "parts": [
    [
@@ -91,6 +151,16 @@
     "снова начало, и по кругу"
    ]
   ],
+  "tag": {
+   "base": "b753e76f",
+   "city": "a3412ea2",
+   "castle": "c5ce5ffe",
+   "collector": "59cfabe2",
+   "graveyard": "ad11b304",
+   "slaughter": "51e0d403",
+   "organ": "64b83591",
+   "choir": "ccbd3bb4"
+  },
   "bytes": {
    "base": 1815032,
    "city": 3053759,

@@ -1,10 +1,10 @@
 <!DOCTYPE html>
 <html lang="ru"><head><meta charset="utf-8">
-<title>Полиморф города</title>
+<title>Музыка: черновики</title>
 <meta name="robots" content="noindex,nofollow">
-<meta name="description" content="Черновик музыки для игры: слушай, меняй место на ходу, разбирай по нотам и двигай их.">
-<meta property="og:type" content="website"><meta property="og:title" content="Полиморф города">
-<meta property="og:description" content="Черновик музыки для игры: слушай, меняй место на ходу, разбирай по нотам и двигай их.">
+<meta name="description" content="Черновики музыки для игры: слушай, разбирай по нотам и двигай их.">
+<meta property="og:type" content="website"><meta property="og:title" content="Музыка: черновики">
+<meta property="og:description" content="Черновики музыки для игры: слушай, разбирай по нотам и двигай их.">
 <meta property="og:url" content="https://greenmoongame.github.io/polymorph/">
 <meta property="og:image" content="https://greenmoongame.github.io/polymorph/preview.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
@@ -58,19 +58,19 @@ aside h1{font-size:25px;margin-bottom:14px}
 <style>
 .scene{position:relative;background:linear-gradient(#0a0f12,#10181a 60%,#0c100f)}
 .scene svg{display:block;width:100%;height:clamp(150px,23vw,320px)}
-.b{cursor:pointer;color:#1d2623;transition:color .6s}.b:hover{color:#2d3a35}.b .win{fill:var(--c);opacity:.22;transition:opacity 1.2s}.b.on .win{opacity:1}.b.on{color:#26322e}
+.b{cursor:pointer;color:#1d2623;transition:color .6s}.b:hover{color:#2d3a35}.b .win{fill:var(--c);opacity:.22;transition:opacity 1.2s}.b.on .win{opacity:1}.b.on{color:#26322e}.b.dead{cursor:default}.b.dead:not(.on):hover{color:#1d2623}[hidden]{display:none!important}
 .pl{display:flex;flex-wrap:wrap;gap:7px;padding:12px 18px 0}
 .pl button{min-height:46px;flex:1 1 118px;padding:4px 10px;background:var(--stone);border:1px solid var(--edge);border-radius:3px;line-height:1.15}
 .pl button[aria-pressed=true]{background:var(--c);color:#0b100e;border-color:var(--c);font-weight:700}
 .pl .x{flex:0 1 auto;border-style:dashed}.pl .x[aria-pressed=true]{background:#24302c;color:var(--ink);border:1px solid var(--c);font-weight:500}
 .line{position:relative;display:grid;grid-template-columns:repeat(4,1fr);gap:3px;margin:12px 18px 0;cursor:pointer;touch-action:pan-y;user-select:none}
 .line>div:not([id]){position:relative;min-height:46px;padding:5px 9px;background:var(--stone);line-height:1.2;font-size:14.5px;overflow:hidden}
-.line b{display:block;font-size:15.5px}.line span{display:block;color:var(--dim);padding-right:48px}
+.line b{display:block;font-size:15.5px}.line span{display:block;color:var(--dim)}.line div:has(>i) span{padding-right:48px}
 .line b time{font-weight:400;color:var(--dim);margin-left:7px}
 .line i{position:absolute;inset:0;pointer-events:none;font-style:normal}.line i::before{content:'';position:absolute;left:87.5%;top:9px;width:9px;height:10px;border:solid var(--ink);border-width:0 3px;opacity:.8}.line i::after{content:'хлопки';position:absolute;right:7px;bottom:6px;font-size:13px;color:var(--dim)}
 #win{position:absolute;top:-3px;bottom:-3px;border:1px solid var(--glow);border-radius:2px;pointer-events:none;opacity:.8}
 #head{position:absolute;top:-5px;bottom:-5px;width:2px;background:var(--ink);pointer-events:none}
-@media(max-width:700px){.line span,.line b time,.line i::after{display:none}.line>div:not([id]){min-height:34px}.pl,.tools{padding-inline:12px!important}.line{margin-inline:12px}}
+@media(max-width:700px){.line span,.line b time,.line i::after{display:none}.line>div:not([id]){min-height:34px;padding:7px 4px;font-size:12px}.line b{font-size:12.5px;white-space:nowrap;overflow:hidden}.line .short b{visibility:hidden}.pl,.tools{padding-inline:12px!important}.line{margin-inline:12px}}
 </style>
 <section class="scene" id="scene">
 <svg viewBox="-300 90 1800 338" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
@@ -121,5 +121,5 @@ aside h1{font-size:25px;margin-bottom:14px}
 <div class="ed"><div id="rows"></div><canvas id="cv" tabindex="0" aria-label="Ноты текущего места"></canvas></div>
 <p class="hint">Тяни ноту вбок, чтобы сдвинуть её во времени. Щёлкни по названию инструмента: дорожка раскроется, и ноту можно будет тянуть вверх и вниз, меняя высоту. Правый край ноты меняет длину. Двойной щелчок по пустому месту ставит новую ноту, рамкой можно выделить несколько, с Alt тянется копия. Пробел включает и ставит на паузу, Ctrl+Z отменяет. Рамка на шкале вверху показывает, какой кусок сейчас виден в нотах. Исходная музыка не портится: кнопка «Мои правки» включает и выключает всё, что ты изменил.</p>
 </main></div>
-<script type="module" src="app.js?d3d174b6"></script>
+<script type="module" src="app.js?49793e8a"></script>
 </body></html>

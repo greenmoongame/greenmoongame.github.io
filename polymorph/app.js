@@ -1,5 +1,5 @@
 /* =====================================================================
-   app.js — интерфейс: список композиций и версий, управление, места,
+   app.js — интерфейс: список композиций, управление, места,
    редактор нот. Звук — в engine.js, данные — в library.json и файлах версий.
 
    Правки не трогают исходную версию: хранится только разница
@@ -7,7 +7,7 @@
      x — удалённые, a — добавленные [имя, образец, секунда, высота, длина].
    Набор «Мои правки» лежит в этом браузере, а ссылкой его можно отдать другому.
    ===================================================================== */
-import {Engine,FIELDS} from './engine.js?d3d174b6';
+import {Engine,FIELDS} from './engine.js?49793e8a';
 const $=i=>document.getElementById(i), esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'), PUB='https://greenmoongame.github.io/polymorph/', HOST=location.hostname.endsWith('github.io');       // на сайте к лентам приписываем отпечаток, чтобы браузер не подсунул старую из кэша
 const LS={get(k){ try{ return JSON.parse(localStorage.getItem(k)); }catch{ return null; } }, set(k,v){ try{ v?localStorage.setItem(k,JSON.stringify(v)):localStorage.removeItem(k); }catch{} }};
 const blank=()=>({c:{},x:[],a:[]}), count=e=>e?Object.keys(e.c).length+e.x.length+e.a.length:0;
@@ -16,26 +16,33 @@ let lib=[],comp,ver,song,E,ctx,ready=false, place='', built={}, asked='', set='o
 // ---------- загрузка ----------
 const mmss=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0'), say=t=>$('say').textContent=t, key=()=>`gm-studio:${comp.id}/${ver.id}`;
 let got=0; const need=async n=>{ if(E.packs[n]) return; await E.load(n,'packs/'+n,b=>{ got+=b; },HOST?'?'+comp.tag[n]:''); };
+// Композиция = запись в library.json. Всё, что у композиций разное (места, части, размер такта, длина), берётся оттуда; кода под конкретную музыку здесь нет.
+async function openComp(c,link){
+  const turn=comp=c; ready=false; E.stop(); rows=[]; sel.clear(); place=c.order[0]; built={}; mix={}; open=new Set(); view.t=0; if(view.bars>c.bars) view.bars=8; buttons();
+  await setVersion(c.versions.find(v=>v.id==link?.v)||c.versions[0],link?'link':'orig',link?.e); if(comp!=turn) return;
+  drawPlaces(); drawZoom(); if(!link) history.replaceState(null,'','#c='+c.id);                                                                      // адрес страницы — прямая ссылка на композицию
+  const first=[...c.always,place], total=first.reduce((s,n)=>s+(E.packs[n]?0:c.bytes[n]),0); got=0; const t=setInterval(()=>total&&say('Загрузка '+Math.min(99,Math.round(got/total*100))+' %'),120);
+  try{ await Promise.all(first.map(need)); }finally{ clearInterval(t); } if(comp!=turn) return;
+  ready=true; go(place,true); buttons();
+  if(!matchMedia('(pointer:coarse)').matches) for(const n of [...c.order,...Object.keys(c.extra)]){ if(comp!=turn) return; await need(n); }           // на телефоне остальное грузим, только когда понадобится
+}
 async function boot(){ try{
-  lib=await (await fetch('library.json',{cache:'no-cache'})).json(); comp=lib[0]; let link=null;
-  if(location.hash.startsWith('#e=')) try{ link=unpack(location.hash.slice(3)); }catch{ link=null; }
+  lib=await (await fetch('library.json',{cache:'no-cache'})).json(); let link=null, h=location.hash;
+  if(h.startsWith('#e=')) try{ link=unpack(h.slice(3)); }catch{ link=null; }
   ctx=new (self.AudioContext||self.webkitAudioContext)({sampleRate:44100}); E=new Engine(ctx); E.out.gain.value=.85; E.want=n=>shown().includes(n)?1:0; E.laneVol=laneVol;
-  place=comp.order[0]; await setVersion(comp.versions.find(v=>v.id==link?.v)||comp.versions[0],link?'link':null,link?.e);
-  drawPlaces(); const first=[...comp.always,place], total=first.reduce((s,n)=>s+comp.bytes[n],0), t=setInterval(()=>say('Загрузка '+Math.min(99,Math.round(got/total*100))+' %'),120);
-  await Promise.all(first.map(need)); clearInterval(t); ready=true; go(place,true); buttons();
   setInterval(()=>E.tick(),50); document.addEventListener('visibilitychange',()=>{ E.ahead=document.hidden?2.5:.25; E.tick(); });                       // в фоне браузер будит нас раз в секунду — ставим ноты с запасом
-  if(!matchMedia('(pointer:coarse)').matches) for(const n of [...comp.order,...Object.keys(comp.extra)]) await need(n);                                // на телефоне остальное грузим, только когда понадобится
+  await openComp(link?lib.find(c=>c.id==(link.c||'polymorph'))||lib[0]:lib.find(c=>'#c='+c.id==h)||lib[0],link);                                         // в старых ссылках композиции нет: тогда была одна
  }catch(e){ say('Не загрузилось: '+e.message); console.error(e); } }
 
 // ---------- версии ----------
 async function setVersion(v,which,linkEdits){
-  const s=await (await fetch(v.file,{cache:'no-cache'})).json(); ver=v; song=s; song.orig={}; drawParts();
+  const c=comp, s=await (await fetch(v.file,{cache:'no-cache'})).json(); if(comp!=c) return; ver=v; song=s; song.orig={}; drawParts();
   for(const n in s.places) song.orig[n]=s.places[n].notes.map((a,i)=>{ const e={id:n+'.'+i,st:n,x:false}; FIELDS.forEach((f,j)=>e[f]=a[j]??0); e.t0=e.t; e.m0=e.m; e.d0=e.d; return e; });
   sets.mine=clean(LS.get(key()))||blank(); sets.link=linkEdits?clean(linkEdits):null; choose(which||(set=='mine'&&count(sets.mine)?'mine':'orig'));
 }
 function choose(which){ set=which; undo=[]; redo=[]; sel.clear(); apply(); E.setSong(song); drawLib(); layout(); buttons(); E.tick(); }
 // чужим данным (ссылка, хранилище) не верим: берём только числа в разумных пределах
-function clean(e){ if(!e||typeof e!='object') return null; const o=blank(), num=(v,a,b)=>Number.isFinite(v)&&v>=a&&v<=b, trio=a=>Array.isArray(a)&&num(a[0],0,64)&&num(a[1],0,127)&&num(a[2],.001,64);
+function clean(e){ if(!e||typeof e!='object') return null; const o=blank(), num=(v,a,b)=>Number.isFinite(v)&&v>=a&&v<=b, trio=a=>Array.isArray(a)&&num(a[0],0,song.loop)&&num(a[1],0,127)&&num(a[2],.001,song.loop);
   const ids=new Set(Object.values(song.orig).flat().map(n=>n.id)); for(const k in e.c||{}) if(ids.has(k)&&trio(e.c[k])) o.c[k]=e.c[k].slice(0,3); for(const k of e.x||[]) if(ids.has(k)) o.x.push(k); for(const a of (e.a||[]).slice(0,3000)) if(Array.isArray(a)&&ids.has(a[1])&&trio(a.slice(2))) o.a.push(['a'+(++newId),a[1],a[2],a[3],a[4]]); return o; }
 function apply(){ const e=sets[set]; notes={}; const by={};
   for(const n in song.orig) notes[n]=song.orig[n].map(o=>by[o.id]=Object.assign({...o},{t:o.t0,m:o.m0,d:o.d0,x:false,ed:false}));
@@ -65,10 +72,11 @@ function drawLib(){
     +(comp.versions.length>1?'<h3>Прошлые версии</h3>':'')+comp.versions.slice(1).map(v=>{ const k=v==ver?n:stored(v); return `<button data-v="${esc(v.id)}" aria-pressed="${v==ver}"><b>${esc(v.title)}</b><span>${esc(v.note)}${k?`. Твоих правок: ${k}`:''}</span></button>`; }).join('');
 }
 const openVer=async v=>{ if(v==ver) return; say('Открываю'); await setVersion(v,'orig'); say(v==comp.versions[0]?comp.places[place]?.[2]||'':'Из архива: '+v.title); };
-$('lib').onclick=e=>{ if(e.target.closest('.comp')&&ver) openVer(comp.versions[0]); };                                                              // щелчок по композиции всегда возвращает к нынешней музыке
+$('lib').onclick=e=>{ const b=e.target.closest('.comp'), c=b&&lib.find(c=>c.id==b.dataset.c); if(!c||!E) return; if(c==comp) return ready&&openVer(c.versions[0]);            // щелчок по открытой композиции возвращает её нынешнюю музыку
+  const on=E.playing; openComp(c).then(()=>{ if(on&&comp==c&&ready){ E.play(); buttons(); } }).catch(e=>say('Не загрузилось: '+e.message)); };           // играла музыка — новая заиграет сама
 $('edits').onclick=e=>{ const b=e.target.closest('button'); if(b) choose(set==b.dataset.s?'orig':b.dataset.s); };
 $('menu').onclick=async e=>{ const b=e.target.closest('button'); if(!b||!ver) return;
-  if(b.id=='share'){ const u=PUB+'#e='+pack({v:ver.id,e:sets[set]}); try{ await navigator.clipboard.writeText(u); $('more').open=false; say('Ссылка скопирована. По ней откроется музыка с этими правками.'); }catch{ prompt2(u); } return; }
+  if(b.id=='share'){ const u=PUB+'#e='+pack({c:comp.id,v:ver.id,e:sets[set]}); try{ await navigator.clipboard.writeText(u); $('more').open=false; say('Ссылка скопирована. По ней откроется музыка с этими правками.'); }catch{ prompt2(u); } return; }
   if(b.id=='reset'){ if(!b.dataset.sure){ b.dataset.sure=1; b.textContent='Точно сбросить? Вернуть их будет нельзя'; setTimeout(()=>{ if(b.isConnected){ delete b.dataset.sure; b.textContent='Сбросить правки'; } },3500); return; } if(set=='mine'){ sets.mine=blank(); LS.set(key(),null); } else sets.link=null; $('more').open=false; choose('orig'); return; }
   $('more').open=false; await openVer(comp.versions.find(v=>v.id==b.dataset.v)); };
 document.addEventListener('pointerdown',e=>{ if(!e.target.closest('#more')) $('more').open=false; });                                                 // щелчок мимо закрывает меню
@@ -77,20 +85,22 @@ function prompt2(u){ const i=document.createElement('input'); i.value=u; i.readO
 
 // ---------- места и постройки ----------
 const shown=()=>[...(comp.order.includes(place)?[place]:[]),...Object.keys(comp.extra).filter(n=>built[n]&&comp.extra[n]==place),...comp.always];
-function drawPlaces(){ $('places').innerHTML=[...comp.order.map(n=>[n,comp.places[n][0],comp.places[n][1]]),['none','Только основа','#8d9992']].map(([n,t,c])=>`<button data-p="${n}" style="--c:${c}">${esc(t)}</button>`).join('')+Object.keys(comp.extra).map(n=>`<button class="x" data-x="${n}" aria-pressed="false" style="--c:${comp.places[n][1]}" title="Постройка: вступает в месте «${esc(comp.places[comp.extra[n]][0])}»">+ ${esc(comp.places[n][0])}</button>`).join(''); $('scene').hidden=!comp.scene; }
+function drawPlaces(){ const one=comp.order.length<2; $('places').hidden=one; $('fade').closest('label').hidden=one; document.querySelectorAll('.b').forEach(b=>b.classList.toggle('dead',!comp.order.includes(b.dataset.p))); $('places').innerHTML=[...comp.order.map(n=>[n,comp.places[n][0],comp.places[n][1]]),['none','Только основа','#8d9992']].map(([n,t,c])=>`<button data-p="${n}" style="--c:${c}">${esc(t)}</button>`).join('')+Object.keys(comp.extra).map(n=>`<button class="x" data-x="${n}" aria-pressed="false" style="--c:${comp.places[n][1]}" title="Постройка: вступает в месте «${esc(comp.places[comp.extra[n]][0])}»">+ ${esc(comp.places[n][0])}</button>`).join(''); $('scene').hidden=!comp.scene; }
 async function go(p,first){ asked=p; const P=comp.places[p]||['Только основа','#8d9992',comp.places.base[2]]; if(comp.order.includes(p)&&!E.packs[p]){ say('Загружаю: '+P[0]); await need(p); if(asked!=p) return; }
   place=p; sel.clear(); document.documentElement.style.setProperty('--glow',P[1]); document.querySelectorAll('#places [data-p]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.p==p));
-  document.querySelectorAll('.b').forEach(b=>{ const on=b.dataset.p==p; b.classList.toggle('on',on); if(on){ const [x,y]=b.dataset.at.split(','); $('halo').style.cx=x; $('halo').style.cy=y; } }); for(const n of shown()) if(!open.has('#'+n)&&n!='base'){ open.add('#'+n); for(const i of lanesOf(n).slice(0,comp.lead?.[n]||1)) open.add(n+'/'+i); }           // ведущие инструменты места раскрыты сразу
+  document.querySelectorAll('.b').forEach(b=>{ const on=b.dataset.p==(comp.light||p); b.classList.toggle('on',on); if(on){ const [x,y]=b.dataset.at.split(','); $('halo').style.cx=x; $('halo').style.cy=y; } }); for(const n of shown()) if(!open.has('#'+n)&&n!='base'){ open.add('#'+n); for(const i of lanesOf(n).slice(0,comp.lead?.[n]||1)) open.add(n+'/'+i); }           // ведущие инструменты места раскрыты сразу
   layout(); E.refreshLanes(); E.tick(); if(ready) say(P[2]); }
 $('places').onclick=async e=>{ const b=e.target.closest('button'); if(!b||!ready) return; if(b.dataset.p) return go(b.dataset.p); const n=b.dataset.x; built[n]=!built[n]; b.setAttribute('aria-pressed',built[n]); if(built[n]){ say('Загружаю: '+comp.places[n][0]); await need(n); } go(built[n]?comp.extra[n]:place); };
-document.querySelectorAll('.b').forEach(b=>b.onclick=()=>ready&&go(b.dataset.p));
+document.querySelectorAll('.b').forEach(b=>b.onclick=()=>ready&&comp.order.includes(b.dataset.p)&&go(b.dataset.p));
 
 // ---------- управление ----------
 function buttons(){ const p=E?.playing, mid=!p&&E?.pos0>0; $('bPlay').disabled=$('bPause').disabled=$('bStop').disabled=!ready; $('bPlay').setAttribute('aria-pressed',!!p); $('bPause').setAttribute('aria-pressed',!!mid); $('undo').disabled=!undo.length; $('redo').disabled=!redo.length; $('dup').disabled=$('del').disabled=!sel.size; dirty=true; }
 $('bPlay').onclick=()=>{ if(!E.playing) E.play(); buttons(); }; $('bPause').onclick=()=>{ E.playing?E.pause():E.pos0>0&&E.play(); buttons(); }; $('bStop').onclick=()=>{ E.stop(); view.t=0; buttons(); };
 $('vol').oninput=()=>E&&(E.out.gain.value=+$('vol').value); $('fade').oninput=()=>{ const v=+$('fade').value; if(E) E.fade=v; $('fo').textContent=v.toFixed(1).replace('.',',')+' с'; };
 function seek(t){ if(!ready) return; E.seek(Math.max(0,Math.min(song.loop-.001,t))); follow(true); buttons(); }
-function drawParts(){ $('line').querySelectorAll(':scope>div:not([id])').forEach(d=>d.remove()); $('line').insertAdjacentHTML('afterbegin',comp.parts.map(([a,b],i)=>`<div><b>${esc(a)}<time>${mmss(i*song.loop/comp.parts.length)}</time></b><span>${esc(b)}</span>${ver.claps.includes((i+1)*comp.bars/comp.parts.length)?'<i></i>':''}</div>`).join('')); $('line').style.gridTemplateColumns=`repeat(${comp.parts.length},1fr)`; }
+// части: [название, пояснение, длина в тактах]; без длины — все поровну
+const parts=()=>{ let b=0; return comp.parts.map(([a,t,n=comp.bars/comp.parts.length])=>({a,t,n,b:(b+=n)-n})); };
+function drawParts(){ const P=parts(); $('line').querySelectorAll(':scope>div:not([id])').forEach(d=>d.remove()); $('line').insertAdjacentHTML('afterbegin',P.map(p=>`<div${p.n/comp.bars<.12?' class="short"':''} title="${esc(p.a)}"><b>${esc(p.a)}<time>${mmss(p.b*song.bar)}</time></b><span>${esc(p.t)}</span>${ver.claps.includes(p.b+p.n)?'<i></i>':''}</div>`).join('')); $('line').style.gridTemplateColumns=P.map(p=>p.n+'fr').join(' '); }
 $('line').onpointerdown=e=>{ const L=$('line'), f=v=>{ const r=L.getBoundingClientRect(); seek((v.clientX-r.left)/r.width*song.loop); }; if(!ready) return; L.setPointerCapture(e.pointerId); f(e); L.onpointermove=f; L.onpointerup=L.onpointercancel=()=>L.onpointermove=null; };
 
 // ---------- дорожки ----------
@@ -111,9 +121,9 @@ new ResizeObserver(()=>{ if(cv.clientWidth!=W) fit(); }).observe(cv);
 const span=()=>view.bars*song.bar, X=t=>(t-view.t)/span()*W, TT=x=>view.t+x/W*span();
 const box=(r,o)=>{ if(r.hit){ const n=r.kinds.length, h=(r.h-8)/n, k=r.kinds.indexOf(o.s); return [r.y+4+h*k,Math.max(3,Math.min(h-1,20))]; } const h=(r.h-6)/(r.hi-r.lo+1); return [r.y+3+(r.hi-o.m)*h,Math.max(3,h-1)]; };
 const wide=o=>Math.max(5,Math.min(o.d,isHit(o.st,o)?.3:99)/span()*W);
-function draw(){ if(!song||!W) return; const p=E?E.pos():0; g.clearRect(0,0,W,H); const BAR=song.bar, eps=BAR/6;
+function draw(){ if(!song||!W) return; const p=E?E.pos():0; g.clearRect(0,0,W,H); const BAR=song.bar, D=song.div||6, eps=BAR/D, edge=new Set(parts().map(p=>p.b));
   for(const r of rows){ if(!r.k){ g.fillStyle='#141b18'; g.fillRect(0,r.y,W,r.h); continue; } if(r.on&&!r.hit){ const h=(r.h-6)/(r.hi-r.lo+1); for(let m=r.lo;m<=r.hi;m++) if([1,3,6,8,10].includes(((m%12)+12)%12)){ g.fillStyle='#121816'; g.fillRect(0,r.y+3+(r.hi-m)*h,W,h); } } g.fillStyle='#1d2623'; g.fillRect(0,r.y+r.h-1,W,1); }
-  for(let i=Math.floor(view.t/eps);i*eps<=view.t+span();i++){ const x=X(i*eps), bar=i%6==0; if(!bar&&view.bars>16) continue; g.fillStyle=bar?(i%48==0?'#53635c':'#303c37'):'#1a211f'; g.fillRect(x,bar?0:26,1,H); if(bar&&(view.bars<20||i%24==0)){ g.fillStyle='#a8b0a8'; g.font='13px "Alegreya Sans",sans-serif'; g.fillText(i/6+1,x+5,17); } }
+  for(let i=Math.floor(view.t/eps);i*eps<=view.t+span();i++){ const x=X(i*eps), bar=i%D==0; if(!bar&&view.bars>16) continue; g.fillStyle=bar?(edge.has(i/D)?'#53635c':'#303c37'):'#1a211f'; g.fillRect(x,bar?0:26,1,H); if(bar&&(view.bars<20||i%(4*D)==0)){ g.fillStyle='#a8b0a8'; g.font='13px "Alegreya Sans",sans-serif'; g.fillText(i/D+1,x+5,17); } }
   for(const b of ver.claps) for(const q of[0,2]){ const x=X((b-1)*BAR+q*eps); if(x>-5&&x<W){ g.fillStyle='#e9e4d6'; g.fillRect(x,21,3,5); } }
   for(const r of rows) if(r.k){ const c=comp.places[r.n][1], off=!laneVol(r.n,r.i); for(const o of notes[r.n]) if(o.l==r.i&&!o.x) for(const s of[0,-song.loop]){ const x=X(o.t+s), w=wide(o); if(x>W||x+w<0||(s&&o.t+o.d<song.loop)) continue; const [y,h]=box(r,o), live=E.playing&&p>=o.t+s&&p<o.t+s+Math.max(.12,o.d);
       g.globalAlpha=off?.18:live?1:.42+.4*Math.max(0,Math.min(1,(o.G+20)/24)); g.fillStyle=live?'#fff':o.ed?'#ff9d6b':c; const hd=!r.hit&&o.att<.006?Math.max(5,Math.min(w,.3/span()*W)):w; if(hd<w){ const al=g.globalAlpha; g.globalAlpha=al*.28; g.fillRect(x+hd,y+h*.3,w-1-hd,Math.max(1,h*.4)); g.globalAlpha=al; } g.fillRect(x,y,hd-1,h);              // у щипка и удара яркое — само начало, хвост затухания бледный if(sel.has(o)){ g.globalAlpha=1; g.strokeStyle='#fff'; g.lineWidth=2; g.strokeRect(x-1,y-1,w+1,h+2); } g.globalAlpha=1;
@@ -146,7 +156,8 @@ function remove(){ if(!sel.size) return; const b=JSON.stringify(sets[set]), L=[.
 function duplicate(){ if(!sel.size||!mine()) return; const b=JSON.stringify(sets[set]), L=[...sel].map(clone); for(const o of L) o.t=wrap(o.t+song.bar); sel=new Set(L); commit(b,L); }
 function nudge(dt,dm){ if(!sel.size||!mine()) return; const b=JSON.stringify(sets[set]), L=[...sel]; for(const o of L){ o.t=wrap(o.t+dt); if(!isHit(o.st,o)) o.m=Math.max(12,Math.min(115,o.m+dm)); } commit(b,L); if(dm) E.audition(L[0].st,L[0]); }
 $('undo').onclick=()=>step(undo,redo); $('redo').onclick=()=>step(redo,undo); $('dup').onclick=duplicate; $('del').onclick=remove;
-$('zoom').innerHTML=[4,8,16,32].map(n=>`<button class="btn" data-z="${n}" aria-pressed="${n==8}">${n}${n==32?' тактов':''}</button>`).join(''); $('zoom').onclick=e=>{ const b=e.target.closest('button'); if(!b||!song) return; const c=view.t+span()/2; view.bars=+b.dataset.z; view.t=Math.max(0,Math.min(song.loop-span(),Math.round((c-span()/2)/song.bar)*song.bar)); $('zoom').querySelectorAll('button').forEach(q=>q.setAttribute('aria-pressed',q==b)); dirty=true; };
-addEventListener('keydown',e=>{ if(!ready||e.target.matches('input,select')) return; const c=e.ctrlKey||e.metaKey, k=e.code; if(k=='Space'){ if(e.target.matches('button')) e.target.blur(); e.preventDefault(); E.playing?E.pause():E.play(); buttons(); } else if(c&&k=='KeyZ'){ e.preventDefault(); e.shiftKey?step(redo,undo):step(undo,redo); } else if(c&&k=='KeyY'){ e.preventDefault(); step(redo,undo); } else if(c&&k=='KeyD'){ e.preventDefault(); duplicate(); } else if(k=='Delete'||k=='Backspace'){ if(sel.size){ e.preventDefault(); remove(); } } else if(k=='Escape'){ sel.clear(); buttons(); } else if(k.startsWith('Arrow')&&sel.size&&document.activeElement==cv){ e.preventDefault(); const u=unit()||.02; nudge(k=='ArrowLeft'?-u:k=='ArrowRight'?u:0,k=='ArrowUp'?1:k=='ArrowDown'?-1:0); } else if(!c&&/^Digit[1-6]$/.test(k)) go([...comp.order,'none'][+k[5]-1]||place); });
-if(new URLSearchParams(location.search).has('test')) self.__t={get E(){return E},get notes(){return notes},get sets(){return sets},get rows(){return rows},get view(){return view},get set(){return set},get sel(){return sel},X,box};                 // ручка для проверок
+function drawZoom(){ $('zoom').innerHTML=[4,8,16,comp.bars].map((n,i)=>`<button class="btn" data-z="${n}" aria-pressed="${n==view.bars}">${n}${i==3?(n%10==2?' такта':' тактов'):''}</button>`).join(''); }
+$('zoom').onclick=e=>{ const b=e.target.closest('button'); if(!b||!song) return; const c=view.t+span()/2; view.bars=+b.dataset.z; view.t=Math.max(0,Math.min(song.loop-span(),Math.round((c-span()/2)/song.bar)*song.bar)); $('zoom').querySelectorAll('button').forEach(q=>q.setAttribute('aria-pressed',q==b)); dirty=true; };
+addEventListener('keydown',e=>{ if(!ready||e.target.matches('input,select')) return; const c=e.ctrlKey||e.metaKey, k=e.code; if(k=='Space'){ if(e.target.matches('button')) e.target.blur(); e.preventDefault(); E.playing?E.pause():E.play(); buttons(); } else if(c&&k=='KeyZ'){ e.preventDefault(); e.shiftKey?step(redo,undo):step(undo,redo); } else if(c&&k=='KeyY'){ e.preventDefault(); step(redo,undo); } else if(c&&k=='KeyD'){ e.preventDefault(); duplicate(); } else if(k=='Delete'||k=='Backspace'){ if(sel.size){ e.preventDefault(); remove(); } } else if(k=='Escape'){ sel.clear(); buttons(); } else if(k.startsWith('Arrow')&&sel.size&&document.activeElement==cv){ e.preventDefault(); const u=unit()||.02; nudge(k=='ArrowLeft'?-u:k=='ArrowRight'?u:0,k=='ArrowUp'?1:k=='ArrowDown'?-1:0); } else if(!c&&/^Digit[1-6]$/.test(k)) go((comp.order.length>1?[...comp.order,'none']:comp.order)[+k[5]-1]||place); });
+if(new URLSearchParams(location.search).has('test')) self.__t={get E(){return E},get notes(){return notes},get sets(){return sets},get rows(){return rows},get view(){return view},get set(){return set},get comp(){return comp},get ver(){return ver},get sel(){return sel},X,box};                 // ручка для проверок
 frame(); boot();
