@@ -7,11 +7,11 @@
      x — удалённые, a — добавленные [имя, образец, секунда, высота, длина].
    Набор «Мои правки» лежит в этом браузере, а ссылкой его можно отдать другому.
    ===================================================================== */
-import {Engine,FIELDS} from './engine.js?49793e8a';
+import {Engine,FIELDS} from './engine.js?d5f9b229';
 const $=i=>document.getElementById(i), esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'), PUB='https://greenmoongame.github.io/polymorph/', HOST=location.hostname.endsWith('github.io');       // на сайте к лентам приписываем отпечаток, чтобы браузер не подсунул старую из кэша
 const LS={get(k){ try{ return JSON.parse(localStorage.getItem(k)); }catch{ return null; } }, set(k,v){ try{ v?localStorage.setItem(k,JSON.stringify(v)):localStorage.removeItem(k); }catch{} }};
 const blank=()=>({c:{},x:[],a:[]}), count=e=>e?Object.keys(e.c).length+e.x.length+e.a.length:0;
-let lib=[],comp,ver,song,E,ctx,ready=false, place='', built={}, asked='', set='orig', sets={orig:blank(),mine:blank(),link:null}, notes={}, sel=new Set(), undo=[], redo=[], mix={}, open=new Set(), rows=[], H=0, view={t:0,bars:8}, drag=null, dirty=true, newId=0;
+let wish=false, lib=[],comp,ver,song,E,ctx,ready=false, place='', built={}, asked='', set='orig', sets={orig:blank(),mine:blank(),link:null}, notes={}, sel=new Set(), undo=[], redo=[], mix={}, open=new Set(), rows=[], H=0, view={t:0,bars:8}, drag=null, dirty=true, newId=0;
 
 // ---------- загрузка ----------
 const mmss=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0'), say=t=>$('say').textContent=t, key=()=>`gm-studio:${comp.id}/${ver.id}`;
@@ -23,7 +23,7 @@ async function openComp(c,link){
   drawPlaces(); drawZoom(); if(!link) history.replaceState(null,'','#c='+c.id);                                                                      // адрес страницы — прямая ссылка на композицию
   const first=[...c.always,place], total=first.reduce((s,n)=>s+(E.packs[n]?0:c.bytes[n]),0); got=0; const t=setInterval(()=>total&&say('Загрузка '+Math.min(99,Math.round(got/total*100))+' %'),120);
   try{ await Promise.all(first.map(need)); }finally{ clearInterval(t); } if(comp!=turn) return;
-  ready=true; go(place,true); buttons();
+  ready=true; go(place,true); if(wish) E.play(); wish=false; buttons();
   if(!matchMedia('(pointer:coarse)').matches) for(const n of [...c.order,...Object.keys(c.extra)]){ if(comp!=turn) return; await need(n); }           // на телефоне остальное грузим, только когда понадобится
 }
 async function boot(){ try{
@@ -36,7 +36,7 @@ async function boot(){ try{
 
 // ---------- версии ----------
 async function setVersion(v,which,linkEdits){
-  const c=comp, s=await (await fetch(v.file,{cache:'no-cache'})).json(); if(comp!=c) return; ver=v; song=s; song.orig={}; drawParts();
+  const c=comp, s=await (await fetch(v.file,{cache:'no-cache'})).json(); if(comp!=c) return; ver=v; song=s; song.orig={}; meter(); drawParts();
   for(const n in s.places) song.orig[n]=s.places[n].notes.map((a,i)=>{ const e={id:n+'.'+i,st:n,x:false}; FIELDS.forEach((f,j)=>e[f]=a[j]??0); e.t0=e.t; e.m0=e.m; e.d0=e.d; return e; });
   sets.mine=clean(LS.get(key()))||blank(); sets.link=linkEdits?clean(linkEdits):null; choose(which||(set=='mine'&&count(sets.mine)?'mine':'orig'));
 }
@@ -73,7 +73,7 @@ function drawLib(){
 }
 const openVer=async v=>{ if(v==ver) return; say('Открываю'); await setVersion(v,'orig'); say(v==comp.versions[0]?comp.places[place]?.[2]||'':'Из архива: '+v.title); };
 $('lib').onclick=e=>{ const b=e.target.closest('.comp'), c=b&&lib.find(c=>c.id==b.dataset.c); if(!c||!E) return; if(c==comp) return ready&&openVer(c.versions[0]);            // щелчок по открытой композиции возвращает её нынешнюю музыку
-  const on=E.playing; openComp(c).then(()=>{ if(on&&comp==c&&ready){ E.play(); buttons(); } }).catch(e=>say('Не загрузилось: '+e.message)); };           // играла музыка — новая заиграет сама
+  if(E.playing) wish=true; else if(ready) wish=false; openComp(c).catch(e=>say('Не загрузилось: '+e.message)); };                                       // играла музыка — новая заиграет, как только загрузится первое место
 $('edits').onclick=e=>{ const b=e.target.closest('button'); if(b) choose(set==b.dataset.s?'orig':b.dataset.s); };
 $('menu').onclick=async e=>{ const b=e.target.closest('button'); if(!b||!ver) return;
   if(b.id=='share'){ const u=PUB+'#e='+pack({c:comp.id,v:ver.id,e:sets[set]}); try{ await navigator.clipboard.writeText(u); $('more').open=false; say('Ссылка скопирована. По ней откроется музыка с этими правками.'); }catch{ prompt2(u); } return; }
@@ -98,6 +98,9 @@ function buttons(){ const p=E?.playing, mid=!p&&E?.pos0>0; $('bPlay').disabled=$
 $('bPlay').onclick=()=>{ if(!E.playing) E.play(); buttons(); }; $('bPause').onclick=()=>{ E.playing?E.pause():E.pos0>0&&E.play(); buttons(); }; $('bStop').onclick=()=>{ E.stop(); view.t=0; buttons(); };
 $('vol').oninput=()=>E&&(E.out.gain.value=+$('vol').value); $('fade').oninput=()=>{ const v=+$('fade').value; if(E) E.fade=v; $('fo').textContent=v.toFixed(1).replace('.',',')+' с'; };
 function seek(t){ if(!ready) return; E.seek(Math.max(0,Math.min(song.loop-.001,t))); follow(true); buttons(); }
+// такты: обычно одинаковые, но счёт может меняться по ходу вещи — тогда у версии есть meter: [[шагов всего, шагов в такте], ...]
+let bars=[]; function meter(){ bars=[]; let i=0; for(const [n,d] of song.meter||[[Math.round(song.loop/song.beat),song.div]]) for(const e=i+n;i<e;i+=d) bars.push({i,d}); bars.at=new Map(bars.map((b,k)=>[b.i,k])); }
+const barOf=t=>{ let k=bars.length-1; while(k&&bars[k].i*song.beat>t+1e-6) k--; return k; };
 // части: [название, пояснение, длина в тактах]; без длины — все поровну
 const parts=()=>{ let b=0; return comp.parts.map(([a,t,n=comp.bars/comp.parts.length])=>({a,t,n,b:(b+=n)-n})); };
 function drawParts(){ const P=parts(); $('line').querySelectorAll(':scope>div:not([id])').forEach(d=>d.remove()); $('line').insertAdjacentHTML('afterbegin',P.map(p=>`<div${p.n/comp.bars<.12?' class="short"':''} title="${esc(p.a)}"><b>${esc(p.a)}<time>${mmss(p.b*song.bar)}</time></b><span>${esc(p.t)}</span>${ver.claps.includes(p.b+p.n)?'<i></i>':''}</div>`).join('')); $('line').style.gridTemplateColumns=P.map(p=>p.n+'fr').join(' '); }
@@ -121,9 +124,9 @@ new ResizeObserver(()=>{ if(cv.clientWidth!=W) fit(); }).observe(cv);
 const span=()=>view.bars*song.bar, X=t=>(t-view.t)/span()*W, TT=x=>view.t+x/W*span();
 const box=(r,o)=>{ if(r.hit){ const n=r.kinds.length, h=(r.h-8)/n, k=r.kinds.indexOf(o.s); return [r.y+4+h*k,Math.max(3,Math.min(h-1,20))]; } const h=(r.h-6)/(r.hi-r.lo+1); return [r.y+3+(r.hi-o.m)*h,Math.max(3,h-1)]; };
 const wide=o=>Math.max(5,Math.min(o.d,isHit(o.st,o)?.3:99)/span()*W);
-function draw(){ if(!song||!W) return; const p=E?E.pos():0; g.clearRect(0,0,W,H); const BAR=song.bar, D=song.div||6, eps=BAR/D, edge=new Set(parts().map(p=>p.b));
+function draw(){ if(!song||!W) return; const p=E?E.pos():0; g.clearRect(0,0,W,H); const BAR=song.bar, eps=song.beat, edge=new Set(parts().map(p=>Math.round(p.b*BAR/eps)));
   for(const r of rows){ if(!r.k){ g.fillStyle='#141b18'; g.fillRect(0,r.y,W,r.h); continue; } if(r.on&&!r.hit){ const h=(r.h-6)/(r.hi-r.lo+1); for(let m=r.lo;m<=r.hi;m++) if([1,3,6,8,10].includes(((m%12)+12)%12)){ g.fillStyle='#121816'; g.fillRect(0,r.y+3+(r.hi-m)*h,W,h); } } g.fillStyle='#1d2623'; g.fillRect(0,r.y+r.h-1,W,1); }
-  for(let i=Math.floor(view.t/eps);i*eps<=view.t+span();i++){ const x=X(i*eps), bar=i%D==0; if(!bar&&view.bars>16) continue; g.fillStyle=bar?(edge.has(i/D)?'#53635c':'#303c37'):'#1a211f'; g.fillRect(x,bar?0:26,1,H); if(bar&&(view.bars<20||i%(4*D)==0)){ g.fillStyle='#a8b0a8'; g.font='13px "Alegreya Sans",sans-serif'; g.fillText(i/D+1,x+5,17); } }
+  for(let i=Math.floor(view.t/eps);i*eps<=view.t+span();i++){ const x=X(i*eps), k=bars.at.get(i), bar=k!=null; if(!bar&&view.bars>16) continue; g.fillStyle=bar?(edge.has(i)?'#53635c':'#303c37'):'#1a211f'; g.fillRect(x,bar?0:26,1,H); if(bar&&(view.bars<20||k%4==0)){ g.fillStyle='#a8b0a8'; g.font='13px "Alegreya Sans",sans-serif'; g.fillText(k+1,x+5,17); } }
   for(const b of ver.claps) for(const q of[0,2]){ const x=X((b-1)*BAR+q*eps); if(x>-5&&x<W){ g.fillStyle='#e9e4d6'; g.fillRect(x,21,3,5); } }
   for(const r of rows) if(r.k){ const c=comp.places[r.n][1], off=!laneVol(r.n,r.i); for(const o of notes[r.n]) if(o.l==r.i&&!o.x) for(const s of[0,-song.loop]){ const x=X(o.t+s), w=wide(o); if(x>W||x+w<0||(s&&o.t+o.d<song.loop)) continue; const [y,h]=box(r,o), live=E.playing&&p>=o.t+s&&p<o.t+s+Math.max(.12,o.d);
       g.globalAlpha=off?.18:live?1:.42+.4*Math.max(0,Math.min(1,(o.G+20)/24)); g.fillStyle=live?'#fff':o.ed?'#ff9d6b':c; const hd=!r.hit&&o.att<.006?Math.max(5,Math.min(w,.3/span()*W)):w; if(hd<w){ const al=g.globalAlpha; g.globalAlpha=al*.28; g.fillRect(x+hd,y+h*.3,w-1-hd,Math.max(1,h*.4)); g.globalAlpha=al; } g.fillRect(x,y,hd-1,h);              // у щипка и удара яркое — само начало, хвост затухания бледный if(sel.has(o)){ g.globalAlpha=1; g.strokeStyle='#fff'; g.lineWidth=2; g.strokeRect(x-1,y-1,w+1,h+2); } g.globalAlpha=1;
@@ -131,7 +134,7 @@ function draw(){ if(!song||!W) return; const p=E?E.pos():0; g.clearRect(0,0,W,H)
   if(drag?.mode=='box'){ g.fillStyle='#ffffff1c'; g.strokeStyle='#ffffff88'; g.lineWidth=1; const {x0,y0,x1,y1}=drag; g.fillRect(x0,y0,x1-x0,y1-y0); g.strokeRect(x0,y0,x1-x0,y1-y0); }
   const x=X(p); if(x>=0&&x<=W){ g.fillStyle='#e9e4d6'; g.fillRect(x-1,0,2,H); } }
 let was=0; function follow(force){ const p=E.pos(), s=span(), inside=p>=view.t&&p<view.t+s, wasIn=was>=view.t&&was<=view.t+s+.05; if(!inside&&(force||wasIn)&&!drag){ view.t=Math.min(song.loop-s,Math.floor(p/s)*s); dirty=true; } was=p; }
-function frame(){ if(song&&E){ const p=E.pos(); if(E.playing) follow(); if(E.playing||dirty||drag){ dirty=false; draw(); const n=Math.floor(p); $('clock').innerHTML=`${Math.floor(n/60)}:${String(n%60).padStart(2,'0')}<small>такт ${Math.floor(p/song.bar)+1} из ${comp.bars}</small>`; $('head').style.left=p/song.loop*100+'%'; $('win').style.left=view.t/song.loop*100+'%'; $('win').style.width=span()/song.loop*100+'%'; } } requestAnimationFrame(frame); }
+function frame(){ if(song&&E){ const p=E.pos(); if(E.playing) follow(); if(E.playing||dirty||drag){ dirty=false; draw(); const n=Math.floor(p); $('clock').innerHTML=`${Math.floor(n/60)}:${String(n%60).padStart(2,'0')}<small>такт ${barOf(p)+1} из ${bars.length}</small>`; $('head').style.left=p/song.loop*100+'%'; $('win').style.left=view.t/song.loop*100+'%'; $('win').style.width=span()/song.loop*100+'%'; } } requestAnimationFrame(frame); }
 
 // ---------- мышь и палец ----------
 const at=e=>{ const r=cv.getBoundingClientRect(); return [e.clientX-r.left,e.clientY-r.top]; }, rowAt=y=>rows.find(r=>r.k&&y>=r.y&&y<r.y+r.h);
@@ -153,10 +156,10 @@ const clone=o=>{ const q={...o,id:'a'+(++newId),src:o.src||o.id,ed:true}; notes[
 cv.ondblclick=e=>{ const [x,y]=at(e); if(!ready||y<26||find(x,y)) return; const r=rowAt(y); if(!r) return; if(!mine()) return; const t=wrap(unit()?Math.floor(TT(x)/unit())*unit():TT(x)), L=notes[r.n].filter(o=>o.l==r.i&&!o.x); if(!L.length) return; const s=L.reduce((a,b)=>Math.abs(b.t-t)<Math.abs(a.t-t)?b:a), before=JSON.stringify(sets[set]), q=clone(s); q.t=t; if(!r.hit&&r.on) q.m=Math.round(r.hi-(y-r.y-3)/((r.h-6)/(r.hi-r.lo+1))+.5); if(r.hit) q.s=s.s; sel=new Set([q]); commit(before,[q]); E.audition(q.st,q); };
 cv.addEventListener('wheel',e=>{ const d=e.shiftKey?e.deltaY||e.deltaX:Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:0; if(!d||!song) return; e.preventDefault(); view.t=Math.max(0,Math.min(song.loop-span(),view.t+d/W*span())); dirty=true; },{passive:false});
 function remove(){ if(!sel.size) return; const b=JSON.stringify(sets[set]), L=[...sel]; if(!mine()) return; for(const o of L) o.x=true; sel.clear(); commit(b,L); }
-function duplicate(){ if(!sel.size||!mine()) return; const b=JSON.stringify(sets[set]), L=[...sel].map(clone); for(const o of L) o.t=wrap(o.t+song.bar); sel=new Set(L); commit(b,L); }
+function duplicate(){ if(!sel.size||!mine()) return; const b=JSON.stringify(sets[set]), L=[...sel].map(clone); for(const o of L) o.t=wrap(o.t+bars[barOf(o.t)].d*song.beat); sel=new Set(L); commit(b,L); }
 function nudge(dt,dm){ if(!sel.size||!mine()) return; const b=JSON.stringify(sets[set]), L=[...sel]; for(const o of L){ o.t=wrap(o.t+dt); if(!isHit(o.st,o)) o.m=Math.max(12,Math.min(115,o.m+dm)); } commit(b,L); if(dm) E.audition(L[0].st,L[0]); }
 $('undo').onclick=()=>step(undo,redo); $('redo').onclick=()=>step(redo,undo); $('dup').onclick=duplicate; $('del').onclick=remove;
-function drawZoom(){ $('zoom').innerHTML=[4,8,16,comp.bars].map((n,i)=>`<button class="btn" data-z="${n}" aria-pressed="${n==view.bars}">${n}${i==3?(n%10==2?' такта':' тактов'):''}</button>`).join(''); }
+function drawZoom(){ $('zoom').innerHTML=[4,8,16,comp.bars].map((n,i)=>`<button class="btn" data-z="${n}" aria-pressed="${n==view.bars}">${i==3?'все':n}</button>`).join(''); }
 $('zoom').onclick=e=>{ const b=e.target.closest('button'); if(!b||!song) return; const c=view.t+span()/2; view.bars=+b.dataset.z; view.t=Math.max(0,Math.min(song.loop-span(),Math.round((c-span()/2)/song.bar)*song.bar)); $('zoom').querySelectorAll('button').forEach(q=>q.setAttribute('aria-pressed',q==b)); dirty=true; };
 addEventListener('keydown',e=>{ if(!ready||e.target.matches('input,select')) return; const c=e.ctrlKey||e.metaKey, k=e.code; if(k=='Space'){ if(e.target.matches('button')) e.target.blur(); e.preventDefault(); E.playing?E.pause():E.play(); buttons(); } else if(c&&k=='KeyZ'){ e.preventDefault(); e.shiftKey?step(redo,undo):step(undo,redo); } else if(c&&k=='KeyY'){ e.preventDefault(); step(redo,undo); } else if(c&&k=='KeyD'){ e.preventDefault(); duplicate(); } else if(k=='Delete'||k=='Backspace'){ if(sel.size){ e.preventDefault(); remove(); } } else if(k=='Escape'){ sel.clear(); buttons(); } else if(k.startsWith('Arrow')&&sel.size&&document.activeElement==cv){ e.preventDefault(); const u=unit()||.02; nudge(k=='ArrowLeft'?-u:k=='ArrowRight'?u:0,k=='ArrowUp'?1:k=='ArrowDown'?-1:0); } else if(!c&&/^Digit[1-6]$/.test(k)) go((comp.order.length>1?[...comp.order,'none']:comp.order)[+k[5]-1]||place); });
 if(new URLSearchParams(location.search).has('test')) self.__t={get E(){return E},get notes(){return notes},get sets(){return sets},get rows(){return rows},get view(){return view},get set(){return set},get comp(){return comp},get ver(){return ver},get sel(){return sel},X,box};                 // ручка для проверок
