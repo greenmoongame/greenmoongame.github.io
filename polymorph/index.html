@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8">
+<title>Полиморф города</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="description" content="Одна мелодия, пять мест: музыка меняется на ходу и не прерывается.">
+<meta property="og:type" content="website"><meta property="og:title" content="Полиморф города">
+<meta property="og:description" content="Одна мелодия, пять мест: музыка меняется на ходу и не прерывается.">
+<meta property="og:url" content="https://greenmoongame.github.io/polymorph/">
+<meta property="og:image" content="https://greenmoongame.github.io/polymorph/preview.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230c100f'/%3E%3Ccircle cx='16' cy='16' r='9' fill='%23dfe6e2'/%3E%3C/svg%3E">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Forum&family=Alegreya+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+@property --glow{syntax:'<color>';inherits:true;initial-value:#a9c3d6}
+:root{color-scheme:dark;--bg:#0c100f;--stone:#171d1b;--edge:#33403b;--ink:#e9e4d6;--dim:#a8b0a8;--glow:#a9c3d6;transition:--glow 1.8s}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 'Alegreya Sans',system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:Forum,Georgia,serif;font-weight:400;line-height:1.05;margin:0}
+button,input{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:2px solid var(--glow);outline-offset:3px}
+.w{max-width:1160px;margin:0 auto;padding:0 20px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<style>
+.scene{position:relative;background:linear-gradient(#0a0f12,#10181a 60%,#0c100f)}
+.scene svg{display:block;width:100%;height:clamp(230px,44vw,470px)}
+.scene .t{position:absolute;inset:18px 0 auto;pointer-events:none}
+.scene h1{font-size:clamp(32px,5.4vw,52px)}
+.scene p{margin:6px 0 0;max-width:38ch;color:#c5cbc3}
+.b{cursor:pointer;color:#1d2623;transition:color .6s}.b:hover{color:#2a3632}.b .win{fill:var(--c);opacity:.22;transition:opacity 1.2s}.b.on .win{opacity:1}.b.on{color:#26322e}
+.fog{opacity:.5}
+</style>
+<header class="scene">
+<svg viewBox="0 0 1200 470" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+<defs><radialGradient id="g"><stop offset="0" stop-color="var(--glow)" stop-opacity=".5"/><stop offset="1" stop-color="var(--glow)" stop-opacity="0"/></radialGradient>
+<linearGradient id="f" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="var(--glow)" stop-opacity="0"/><stop offset="1" stop-color="var(--glow)" stop-opacity=".3"/></linearGradient></defs>
+<circle cx="930" cy="96" r="150" fill="url(#g)"/><circle cx="930" cy="96" r="38" fill="#dfe6e2" opacity=".85"/><circle cx="917" cy="88" r="7" fill="#b9c4c0" opacity=".6"/><circle cx="941" cy="107" r="10" fill="#b9c4c0" opacity=".5"/>
+<path d="M0 330 90 250 150 285 250 190 330 262 420 150 505 215 600 88 700 205 790 150 880 245 985 185 1080 262 1200 210V470H0Z" fill="#121a19"/>
+<ellipse id="halo" cx="600" cy="300" rx="230" ry="190" fill="url(#g)" style="transition:cx 1.6s,cy 1.6s"/>
+<!-- замок, вросший в скалу -->
+<g class="b" data-p="castle" style="--c:#e2b85c" fill="currentColor"><path d="M480 372V250l14-34 14 34v26h16V196l17-52 17 52v34h16v-92l26-74 26 74v92h16v-34l17-52 17 52v80h16v-26l14-34 14 34v122Z"/><g class="win"><path d="M592 372v-46q8-20 16 0v46zM596 176v-24q4-10 8 0v24zM537 232v-20q4-9 8 0v20zM655 232v-20q4-9 8 0v20zM556 300v-22q5-11 10 0v22zM634 300v-22q5-11 10 0v22zM492 290v-18q3-8 6 0v18zM702 290v-18q3-8 6 0v18z"/></g></g>
+<!-- коллектор душ: собор с трубами и колбой -->
+<g class="b" data-p="collector" style="--c:#45e394" fill="currentColor"><path d="M212 392V290h12l8-30 8 30h14v-34l42-56 42 56v34h14l8-30 8 30h12v102Z"/><path d="M196 392V268h10v124zM180 392v-92h9v92zM386 392V252h11v140zM404 392v-98h9v98zM160 312h46v8h-46zM386 306h50v8h-50z"/><g class="win"><path d="M279 392v-24h34v24zM296 278c-22 0-30 22-30 44s12 40 30 40 30-18 30-40-8-44-30-44zM292 230q4-9 8 0v24h-8zM229 330q3-7 6 0v26h-6zM357 330q3-7 6 0v26h-6z"/></g></g>
+<!-- кладбище: мавзолей и рёбра гиганта -->
+<g class="b" data-p="graveyard" style="--c:#efe5c4" fill="currentColor"><path d="M800 398v-62h10v-10l52-30 52 30v10h10v62Z"/><path d="M930 398q-10-96 34-128-18 44-8 128zM962 398q-6-84 36-112-18 42-10 112zM994 398q-2-66 34-90-16 36-10 90zM1022 398q2-46 28-64-12 28-8 64z"/><path d="M764 398v-26q8-14 16 0v26zM736 400v-20h-7v-6h7v-8h6v8h7v6h-7v20z"/><g class="win"><path d="M850 398v-38q12-20 24 0v38zM822 380v-18q4-8 8 0v18zM894 380v-18q4-8 8 0v18z"/><path d="M930 398q-10-96 34-128-30 40-22 128zM962 398q-6-84 36-112-28 40-24 112zM994 398q-2-66 34-90-26 34-22 90z" opacity=".55"/></g></g>
+<!-- скотобойня: цех, трубы, крюки -->
+<g class="b" data-p="slaughter" style="--c:#e0452f" fill="currentColor"><path d="M1044 420v-74l26-20v20l26-20v20l26-20v20l26-20v94Z"/><path d="M1060 330v-86h14v86zM1086 330v-112h16v112zM1150 420v-120h12v-10h10v10h12v120z"/><path d="M1054 236h26v8h-26zM1081 210h26v8h-26z"/><g class="win"><path d="M1056 392v-22h14v22zM1080 392v-22h14v22zM1104 392v-22h14v22zM1128 392v-22h14v22zM1158 344v-20h16v20z"/></g></g>
+<!-- город: домики на плато -->
+<g class="b" data-p="city" style="--c:#a9c3d6" fill="currentColor"><path d="M0 470V404q90-26 200-14 210 20 330-14 160-20 270 18 200 24 400 26v50Z"/><path d="M440 392v-24l13-15 13 15v24zM470 388v-18l10-12 10 12v18zM712 386v-22l12-14 12 14v22zM744 390v-16l9-11 9 11v16zM100 400v-22l12-16 12 16v22zM132 396v-16l9-12 9 12v16zM590 398v-14l10-12 10 12v14z"/><g class="win"><path d="M449 382v-10h7v10zM477 382v-7h6v7zM720 378v-9h7v9zM750 384v-6h5v6zM108 392v-9h7v9zM138 390v-6h5v6zM597 394v-6h6v6z"/></g></g>
+<rect class="fog" y="352" width="1200" height="118" fill="url(#f)" pointer-events="none"/>
+</svg>
+<div class="t"><div class="w"><h1>Полиморф города</h1><p>Черновик музыки для игры. Одна мелодия на всех. Меняй место прямо на ходу, трек не прерывается.</p></div></div>
+</header>
+
+<style>
+.deck{padding-block:20px 8px}
+.go{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+#play{min-height:54px;padding:0 28px;border:0;background:var(--glow);color:#0b100e;font-weight:700;font-size:19px;border-radius:3px}
+#play:disabled{opacity:.45;cursor:progress}
+#say{flex:1 1 260px;color:var(--dim)}
+.pl{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin:18px 0 0}
+.pl button{min-height:60px;padding:8px 6px;background:var(--stone);border:1px solid var(--edge);border-radius:3px;font-size:17px;line-height:1.15}
+.pl button[aria-pressed=true]{background:var(--c);color:#0b100e;border-color:var(--c);font-weight:700}
+@media(max-width:760px){.pl{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.line{position:relative;display:grid;grid-template-columns:repeat(4,1fr);gap:3px;margin:20px 0 0}
+.line button{position:relative;min-height:56px;text-align:left;padding:7px 10px;border:0;background:var(--stone);line-height:1.2;font-size:15px;overflow:hidden}
+.line b{display:block;font-size:16px}.line button span{color:var(--dim)}
+.line i{position:absolute;top:0;bottom:0;width:5px;background:repeating-linear-gradient(90deg,var(--ink) 0 2px,transparent 2px 3px);opacity:.65}
+#head{position:absolute;top:-5px;bottom:-5px;width:2px;background:var(--glow);pointer-events:none;box-shadow:0 0 12px var(--glow)}
+@media(max-width:600px){.line button span{display:none}.line button{min-height:46px}}
+</style>
+<section class="deck w">
+<div class="go"><button id="play" disabled>Загрузка</button><div id="say" role="status">Восемь дорожек, около 11 МБ.</div></div>
+<div class="pl" id="places"></div>
+<div class="line" id="line"><div id="head"></div></div>
+</section>
+
+<style>
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:34px 44px;padding-block:26px 44px}
+@media(max-width:820px){.cols{grid-template-columns:minmax(0,1fr)}}
+h2{font-size:27px;margin-bottom:10px}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.row button{min-height:46px;padding:6px 15px;border:1px solid var(--edge);background:var(--stone);border-radius:3px}
+.row button[aria-pressed=true]{border-color:var(--glow);background:#24302c}
+.row button[data-r]{border-bottom:4px solid var(--c)}
+.n{color:var(--dim);margin:10px 0 0;font-size:16px}
+label{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;margin-top:14px;min-height:44px}
+input[type=range]{width:100%;accent-color:var(--glow)}
+.m{display:grid;grid-template-columns:8.6em 1fr;gap:7px 12px;align-items:center;font-size:16px}
+.m div{height:12px;background:var(--stone)}.m div i{display:block;height:100%;width:0;background:var(--glow)}
+.m span{white-space:nowrap}
+</style>
+<section class="cols w">
+<div><h2>Постройки</h2><div class="row"><button id="organ" aria-pressed="false">Орган в Коллекторе</button><button id="choir" aria-pressed="false">Хор погребённых на Кладбище</button></div><p class="n">Построил, и слой вступает в своём здании.</p>
+<h2 style="margin-top:28px">Кристаллы душ</h2><div class="row" id="cr"></div><div class="row" style="margin-top:8px"><button id="belt" aria-pressed="false">Пустить конвейер</button></div><p class="n">Каждый кристалл берёт ноты из аккорда, который звучит сейчас, поэтому не фальшивит ни в одном месте.</p></div>
+<div><h2>Что играет</h2><div class="m" id="m"></div><p class="n">Все дорожки идут одновременно, меняется только громкость. В игре будет так же.</p>
+<label>Переход<input id="fade" type="range" min="0.3" max="5" step="0.1" value="1.8"><output id="fo">1,8 с</output></label>
+<label>Громкость<input id="vol" type="range" min="0" max="1" step="0.01" value="0.85"><span></span></label></div>
+</section>
+
+<script>{
+/* =====================================================================
+   Проба «музыкального полиморфа» для игры.
+   Принцип (он же предложен для игры): все дорожки стартуют в один момент
+   и крутятся одной петлёй 64 с; место меняется только ГРОМКОСТЬЮ.
+   Громкость ползёт от текущего значения, поэтому быстрые прыжки
+   между зданиями ничего не рвут.
+   ===================================================================== */
+const $=i=>document.getElementById(i), LOOP=64, PAD=.5, BAR=2;
+const PLACES=[['city','Город','#a9c3d6','Кларнет шепчет тему, скрипка отвечает, потом ведёт сама. Хлопки уходят эхом в горы.',[600,370]],['castle','Замок','#e2b85c','Орган и медь держат только опорные ноты темы, время течёт вдвое медленнее. Хлопки: литавры.',[600,240]],['collector','Коллектор душ','#45e394','Вьетнамская цитра, стеклянные бокалы и голоса душ. Хлопки: два кристалла.',[296,310]],['graveyard','Кладбище','#efe5c4','Та же тема вприпрыжку: дерево, кости, расстроенный клавесин. Хлопки: кость о кость.',[930,340]],['slaughter','Скотобойня','#e0452f','Тема в низких виолончелях, пар и железо. В третьей части вступает кривая скрипка Вены. Хлопки: пресс.',[1110,330]],['none','Только основа','#8d9992','Общий низ и гармония. Это слышно всегда, в любом месте.',[600,420]]];
+const STEMS=[['base','Основа'],['city','Город'],['castle','Замок'],['collector','Коллектор'],['graveyard','Кладбище'],['slaughter','Скотобойня'],['organ','Орган'],['choir','Хор']];
+const PARTS=[['Начало','фраза не закончена'],['Ответ','фраза приходит домой'],['Середина','пульс меняется: 2×3 → 3×2'],['Возврат','снова не закончена, и на круг']];
+const H='Dm Dm Bbm Bbm Gm Eb As A Dm Dm Bbm Bbm Gm Eb A Dm Fm Db Bbm C Fm Db Eb A9 Dm Dm Bbm Bbm Gm Eb As A'.split(' ');           // аккорд на каждый такт
+const CH={Dm:[2,5,9],Bbm:[10,1,5],Gm:[7,10,2],Eb:[3,7,10],As:[9,2,4],A:[9,1,4],Fm:[5,8,0],Db:[1,5,8],C:[0,4,7],A9:[9,1,4,7]};
+const RAR=[['Обычный','#93a39b',60],['Необычный','#45e394',22],['Редкий','#5aa9e6',11],['Эпический','#b779e8',5],['Легендарный','#f0b94a',2]];
+let ctx,master,buf={},gain={},src=[],t0=0,on=false,place='city',built={organ:false,choir:false},belt=0;
+
+// --- разметка из данных ---
+$('places').innerHTML=PLACES.map(([k,n,c],i)=>`<button data-p="${k}" style="--c:${c}" aria-pressed="${!i}">${n}</button>`).join('');
+$('line').insertAdjacentHTML('afterbegin',PARTS.map(([a,b],i)=>`<button data-s="${i}"><b>${a}</b><span>${b}</span>${i!=2?'<i style="left:88%"></i>':''}</button>`).join(''));
+$('cr').innerHTML=RAR.map(([n,c],i)=>`<button data-r="${i}" style="--c:${c}">${n}</button>`).join('');
+$('m').innerHTML=STEMS.map(([k,n])=>`<span>${n}</span><div><i id="m-${k}"></i></div>`).join('');
+
+// --- загрузка ---
+const boot=async()=>{ try{
+  ctx=new (self.AudioContext||self.webkitAudioContext)({sampleRate:44100});
+  const lim=ctx.createDynamicsCompressor(); lim.threshold.value=-4; lim.knee.value=3; lim.ratio.value=16; lim.attack.value=.003; lim.release.value=.18;      // страховка от перегруза, когда звучит всё сразу
+  master=ctx.createGain(); master.gain.value=.85; master.connect(lim); lim.connect(ctx.destination);
+  let got=0; const files=[...STEMS.map(s=>s[0]+'.mp3'),'crystal.wav','thunk.wav'], total=11029e3;
+  await Promise.all(files.map(async f=>{ const r=await fetch(f); if(!r.ok) throw Error(f+': '+r.status); const rd=r.body.getReader(), a=[]; for(;;){const {done,value}=await rd.read(); if(done)break; a.push(value); got+=value.length; $('play').textContent='Загрузка '+Math.min(99,Math.round(got/total*100))+' %';} buf[f.split('.')[0]]=await ctx.decodeAudioData(await new Blob(a).arrayBuffer()); }));
+  for(const [k] of STEMS){ gain[k]=ctx.createGain(); gain[k].gain.value=0; gain[k].connect(master); }
+  $('play').disabled=false; $('play').textContent='Играть'; say();
+ }catch(e){ $('play').textContent='Не загрузилось'; $('say').textContent='Ошибка: '+e.message; } };
+
+// --- движок: одна точка старта на все дорожки ---
+const want=k=>k=='base'||k==place||(k=='organ'&&built.organ&&place=='collector')||(k=='choir'&&built.choir&&place=='graveyard')?1:0;
+const pos=()=>on?((ctx.currentTime-t0)%LOOP+LOOP)%LOOP:0;
+function start(at){ for(const s of src) try{s.stop()}catch{}
+  const t=ctx.currentTime+.08; t0=t-at; src=STEMS.map(([k])=>{ const s=ctx.createBufferSource(); s.buffer=buf[k]; s.loop=true; s.loopStart=PAD/2; s.loopEnd=PAD/2+LOOP; s.connect(gain[k]); s.start(t,PAD/2+(PAD/2+at)%LOOP); return s; }); on=true; }
+function mix(fast){ const T=fast?.05:+$('fade').value, n=ctx.currentTime;
+  for(const [k] of STEMS){ const p=gain[k].gain, w=want(k), v=p.value; p.cancelScheduledValues(n); p.setValueAtTime(v,n); p.setTargetAtTime(w,n,T/(w>v?4.5:3)); } }      // входит чуть быстрее, чем уходит: посередине нет провала
+function say(){ $('say').textContent=PLACES.find(p=>p[0]==place)[3]; }
+function go(p){ place=p; const P=PLACES.find(x=>x[0]==p); document.documentElement.style.setProperty('--glow',P[2]); $('halo').style.cx=P[4][0]; $('halo').style.cy=P[4][1];
+  document.querySelectorAll('.pl button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.p==p)); document.querySelectorAll('.b').forEach(b=>b.classList.toggle('on',b.dataset.p==p)); if(on) mix(); if(!$('play').disabled) say(); }
+
+// --- кристаллы: ноты берём из текущего аккорда ---
+function hit(b,rate,g,when,pan){ const s=ctx.createBufferSource(), a=ctx.createGain(), p=ctx.createStereoPanner(); s.buffer=buf[b]; s.playbackRate.value=rate; a.gain.value=g; p.pan.value=pan; s.connect(a); a.connect(p); p.connect(master); s.start(when); }
+function drop(r,auto){ if(!master||!buf.crystal) return; if(on&&ctx.state!='running'){ if(auto) return; $('play').textContent='Пауза'; } ctx.resume(); const c=CH[H[Math.floor(pos()/BAR)]], n=ctx.currentTime+.01, pan=Math.random()*.9-.45, up=[]; for(let m=69;m<108;m++) if(c.includes(m%12)) up.push(m);
+  const f=(i,g,d)=>hit('crystal',2**((up[i]-81)/12),g,n+d,pan+(Math.random()-.5)*.3), z=Math.floor(Math.random()*3); hit('thunk',.9+Math.random()*.25,.32,n,pan);
+  if(r==0) f(1+z,.26,.012); else if(r==1){ f(1+z,.28,.01); f(3+z,.24,.09); } else if(r==2) [0,1,2].forEach(i=>f(2+i+(z>1),.28,.01+i*.08)); else if(r==3) [0,1,2,3,4].forEach(i=>f(2+i,.29,.01+i*.075)); else { [0,1,2,3,4,5,6,7].forEach(i=>f(1+i,.3,.01+i*.07)); hit('crystal',2**((c[0]+60-81)/12),.5,n+.01,0); [3,4,5].forEach(i=>f(i,.26,.75)); } }
+function run(){ if(!belt) return; let x=Math.random()*100,r=0; while(r<4&&(x-=RAR[r][2])>0) r++; drop(r,true); belt=setTimeout(run,500+Math.random()*1100); }
+
+// --- управление ---
+$('play').onclick=()=>{ if(on&&ctx.state=='running'){ ctx.suspend(); $('play').textContent='Играть'; } else { ctx.resume(); if(!on){ start(0); mix(true); } $('play').textContent='Пауза'; } };
+$('places').onclick=e=>{ const b=e.target.closest('button'); if(b) go(b.dataset.p); };
+document.querySelectorAll('.b').forEach(b=>b.onclick=()=>go(b.dataset.p));
+$('line').onclick=e=>{ const b=e.target.closest('button'); if(!b||$('play').disabled) return; ctx.resume(); start(+b.dataset.s*16); mix(true); $('play').textContent='Пауза'; };
+for(const k of['organ','choir']) $(k).onclick=()=>{ built[k]=!built[k]; $(k).setAttribute('aria-pressed',built[k]); if(built[k]&&!want(k)) go(k=='organ'?'collector':'graveyard'); else if(on) mix(); };
+$('cr').onclick=e=>{ const b=e.target.closest('button'); if(b) drop(+b.dataset.r); };
+$('belt').onclick=()=>{ if(belt){ clearTimeout(belt); belt=0; } else { belt=1; run(); } $('belt').setAttribute('aria-pressed',!!belt); $('belt').textContent=belt?'Остановить конвейер':'Пустить конвейер'; };
+$('fade').oninput=()=>$('fo').textContent=(+$('fade').value).toFixed(1).replace('.',',')+' с'; $('vol').oninput=()=>{ if(master) master.gain.value=+$('vol').value; };
+addEventListener('keydown',e=>{ if(e.target.matches('input')) return; const i=+e.key; if(i>=1&&i<=6) go(PLACES[i-1][0]); });
+const tick=()=>{ $('head').style.left=pos()/LOOP*100+'%'; for(const [k] of STEMS) if(gain[k]) $('m-'+k).style.width=(on?gain[k].gain.value*100:0)+'%'; requestAnimationFrame(tick); };
+go('city'); tick(); boot();
+}</script></body></html>
