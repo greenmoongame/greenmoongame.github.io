@@ -7,21 +7,21 @@
      x — удалённые, a — добавленные [имя, образец, секунда, высота, длина].
    «Моя версия» лежит в этом браузере, а ссылкой её можно отдать другому.
    ===================================================================== */
-import {Engine,FIELDS} from './engine.js?a9b50d57';
-const $=i=>document.getElementById(i), esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'), PUB='https://greenmoongame.github.io/polymorph/', HOST=location.hostname.endsWith('github.io');       // на сайте к лентам приписываем размер, чтобы браузер не подсунул старую из кэша
+import {Engine,FIELDS} from './engine.js?cbe2a0de';
+const $=i=>document.getElementById(i), esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'), PUB='https://greenmoongame.github.io/polymorph/', HOST=location.hostname.endsWith('github.io');       // на сайте к лентам приписываем отпечаток, чтобы браузер не подсунул старую из кэша
 const LS={get(k){ try{ return JSON.parse(localStorage.getItem(k)); }catch{ return null; } }, set(k,v){ try{ v?localStorage.setItem(k,JSON.stringify(v)):localStorage.removeItem(k); }catch{} }};
 const blank=()=>({c:{},x:[],a:[]}), count=e=>e?Object.keys(e.c).length+e.x.length+e.a.length:0;
 let lib=[],comp,ver,song,E,ctx,ready=false, place='', built={}, asked='', set='orig', sets={orig:blank(),mine:blank(),link:null}, notes={}, sel=new Set(), undo=[], redo=[], mix={}, open=new Set(), rows=[], H=0, view={t:0,bars:8}, drag=null, dirty=true, newId=0;
 
 // ---------- загрузка ----------
 const mmss=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0'), say=t=>$('say').textContent=t, key=()=>`gm-studio:${comp.id}/${ver.id}`;
-let got=0; const need=async n=>{ if(E.packs[n]) return; await E.load(n,'packs/'+n,b=>{ got+=b; },HOST?'?'+comp.bytes[n]:''); };
+let got=0; const need=async n=>{ if(E.packs[n]) return; await E.load(n,'packs/'+n,b=>{ got+=b; },HOST?'?'+comp.tag[n]:''); };
 async function boot(){ try{
   lib=await (await fetch('library.json',{cache:'no-cache'})).json(); comp=lib[0]; let link=null;
   if(location.hash.startsWith('#e=')) try{ link=unpack(location.hash.slice(3)); }catch{ link=null; }
   ctx=new (self.AudioContext||self.webkitAudioContext)({sampleRate:44100}); E=new Engine(ctx); E.out.gain.value=.85; E.want=n=>shown().includes(n)?1:0; E.laneVol=laneVol;
   place=comp.order[0]; await setVersion(comp.versions.find(v=>v.id==link?.v)||comp.versions[0],link?'link':null,link?.e);
-  drawPlaces(); drawParts(); const first=[...comp.always,place], total=first.reduce((s,n)=>s+comp.bytes[n],0), t=setInterval(()=>say('Загрузка '+Math.min(99,Math.round(got/total*100))+' %'),120);
+  drawPlaces(); const first=[...comp.always,place], total=first.reduce((s,n)=>s+comp.bytes[n],0), t=setInterval(()=>say('Загрузка '+Math.min(99,Math.round(got/total*100))+' %'),120);
   await Promise.all(first.map(need)); clearInterval(t); ready=true; go(place,true); buttons();
   setInterval(()=>E.tick(),50); document.addEventListener('visibilitychange',()=>{ E.ahead=document.hidden?2.5:.25; E.tick(); });                       // в фоне браузер будит нас раз в секунду — ставим ноты с запасом
   if(!matchMedia('(pointer:coarse)').matches) for(const n of [...comp.order,...Object.keys(comp.extra)]) await need(n);                                // на телефоне остальное грузим, только когда понадобится
@@ -29,7 +29,7 @@ async function boot(){ try{
 
 // ---------- версии ----------
 async function setVersion(v,which,linkEdits){
-  const s=await (await fetch(v.file,{cache:'no-cache'})).json(); ver=v; song=s; song.orig={};
+  const s=await (await fetch(v.file,{cache:'no-cache'})).json(); ver=v; song=s; song.orig={}; drawParts();
   for(const n in s.places) song.orig[n]=s.places[n].notes.map((a,i)=>{ const e={id:n+'.'+i,st:n,x:false}; FIELDS.forEach((f,j)=>e[f]=a[j]??0); e.t0=e.t; e.m0=e.m; e.d0=e.d; return e; });
   sets.mine=clean(LS.get(key()))||blank(); sets.link=linkEdits?clean(linkEdits):null; choose(which||(set=='mine'&&count(sets.mine)?'mine':'orig'));
 }
@@ -42,6 +42,7 @@ function apply(){ const e=sets[set]; notes={}; const by={};
   for(const k in e.c) [by[k].t,by[k].m,by[k].d]=e.c[k], by[k].ed=true; for(const k of e.x) by[k].x=true;
   for(const [id,src,t,m,d] of e.a){ const s=by[src], q={...s,id,src,t,m,d,x:false,ed:true}; notes[s.st].push(q); by[id]=q; }
   for(const n in notes) song.places[n].notes=notes[n]; }
+const stored=v=>{ const e=LS.get(`gm-studio:${comp.id}/${v.id}`); return e&&e.c&&Array.isArray(e.x)&&Array.isArray(e.a)?count(e):0; };
 const near=(a,b)=>Math.abs(a-b)<5e-4, r3=v=>Math.round(v*1000)/1000;
 function collect(){ const e=blank(); for(const n in notes) for(const o of notes[n]){ if(o.src){ if(!o.x) e.a.push([o.id,o.src,r3(o.t),r3(o.m),r3(o.d)]); } else if(o.x) e.x.push(o.id); else if(o.ed=!(near(o.t,o.t0)&&near(o.m,o.m0)&&near(o.d,o.d0))) e.c[o.id]=[r3(o.t),r3(o.m),r3(o.d)]; } return e; }
 function commit(before,list){ undo.push(before); if(undo.length>200) undo.shift(); redo=[]; sets[set]=collect(); save(); for(const o of list) E.touch(o.st,o); drawLib(); layout(); buttons(); }
@@ -53,7 +54,7 @@ function mine(){ if(set!='orig') return true; if(count(sets.mine)){ choose('mine
 const pack=o=>btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(o)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''), unpack=s=>JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0))));
 
 function drawLib(){ const plural=n=>n%10==1&&n%100!=11?'правка':n%10>1&&n%10<5&&(n%100<10||n%100>20)?'правки':'правок';
-  $('lib').innerHTML=lib.map(c=>`<div class="comp"><h2>${esc(c.title)}</h2><div class="vs">${c.versions.map(v=>`<button class="v" data-v="${esc(v.id)}" data-s="orig" aria-pressed="${v==ver&&set=='orig'}"><time>${esc(v.date)}</time><b>${esc(v.title)}</b><span>${esc(v.note)}</span></button>${v==ver&&(count(sets.mine)||set=='mine')?`<button class="v my" data-v="${esc(v.id)}" data-s="mine" aria-pressed="${set=='mine'}"><b>Моя версия</b><span>${esc(v.title)} и ${count(sets.mine)} ${plural(count(sets.mine))}</span></button>`:''}${v==ver&&sets.link?`<button class="v my" data-v="${esc(v.id)}" data-s="link" aria-pressed="${set=='link'}"><b>По ссылке</b><span>${count(sets.link)} ${plural(count(sets.link))} от того, кто прислал</span></button>`:''}`).join('')}</div>${set!='orig'&&count(sets[set])?`<div class="my2"><button class="btn" id="share">Скопировать ссылку на правки</button><button class="btn" id="reset">Сбросить</button></div>`:''}</div>`).join(''); }
+  $('lib').innerHTML=lib.map(c=>`<div class="comp"><h2>${esc(c.title)}</h2><div class="vs">${c.versions.map(v=>`<button class="v" data-v="${esc(v.id)}" data-s="orig" aria-pressed="${v==ver&&set=='orig'}"><time>${esc(v.date)}</time><b>${esc(v.title)}</b><span>${esc(v.note)}</span></button>${(n=>n||(v==ver&&set=='mine')?`<button class="v my" data-v="${esc(v.id)}" data-s="mine" aria-pressed="${v==ver&&set=='mine'}"><b>Моя версия</b><span>${esc(v.title)} и ${n} ${plural(n)}</span></button>`:'')(v==ver?count(sets.mine):stored(v))}${v==ver&&sets.link?`<button class="v my" data-v="${esc(v.id)}" data-s="link" aria-pressed="${set=='link'}"><b>По ссылке</b><span>${count(sets.link)} ${plural(count(sets.link))} от того, кто прислал</span></button>`:''}`).join('')}</div>${set!='orig'&&count(sets[set])?`<div class="my2"><button class="btn" id="share">Скопировать ссылку на правки</button><button class="btn" id="reset">Сбросить</button></div>`:''}</div>`).join(''); }
 $('lib').onclick=async e=>{ const b=e.target.closest('button'); if(!b||!ver) return;
   if(b.id=='share'){ const u=PUB+'#e='+pack({v:ver.id,e:sets[set]}); try{ await navigator.clipboard.writeText(u); say('Ссылка скопирована. По ней откроется версия с этими правками.'); }catch{ prompt2(u); } return; }
   if(b.id=='reset'){ if(!b.dataset.sure){ b.dataset.sure=1; b.textContent='Точно сбросить?'; setTimeout(()=>{ if(b.isConnected){ delete b.dataset.sure; b.textContent='Сбросить'; } },3500); return; } if(set=='mine'){ sets.mine=blank(); LS.set(key(),null); } else sets.link=null; choose('orig'); return; }
@@ -75,7 +76,7 @@ function buttons(){ const p=E?.playing, mid=!p&&E?.pos0>0; $('bPlay').disabled=$
 $('bPlay').onclick=()=>{ if(!E.playing) E.play(); buttons(); }; $('bPause').onclick=()=>{ E.playing?E.pause():E.pos0>0&&E.play(); buttons(); }; $('bStop').onclick=()=>{ E.stop(); view.t=0; buttons(); };
 $('vol').oninput=()=>E&&(E.out.gain.value=+$('vol').value); $('fade').oninput=()=>{ const v=+$('fade').value; if(E) E.fade=v; $('fo').textContent=v.toFixed(1).replace('.',',')+' с'; };
 function seek(t){ if(!ready) return; E.seek(Math.max(0,Math.min(song.loop-.001,t))); follow(true); buttons(); }
-function drawParts(){ $('line').insertAdjacentHTML('afterbegin',comp.parts.map(([a,b],i)=>`<div><b>${esc(a)}<time>${mmss(i*song.loop/comp.parts.length)}</time></b><span>${esc(b)}</span>${comp.claps.includes((i+1)*comp.bars/comp.parts.length)?'<i></i>':''}</div>`).join('')); $('line').style.gridTemplateColumns=`repeat(${comp.parts.length},1fr)`; }
+function drawParts(){ $('line').querySelectorAll(':scope>div:not([id])').forEach(d=>d.remove()); $('line').insertAdjacentHTML('afterbegin',comp.parts.map(([a,b],i)=>`<div><b>${esc(a)}<time>${mmss(i*song.loop/comp.parts.length)}</time></b><span>${esc(b)}</span>${ver.claps.includes((i+1)*comp.bars/comp.parts.length)?'<i></i>':''}</div>`).join('')); $('line').style.gridTemplateColumns=`repeat(${comp.parts.length},1fr)`; }
 $('line').onpointerdown=e=>{ const L=$('line'), f=v=>{ const r=L.getBoundingClientRect(); seek((v.clientX-r.left)/r.width*song.loop); }; if(!ready) return; L.setPointerCapture(e.pointerId); f(e); L.onpointermove=f; L.onpointerup=L.onpointercancel=()=>L.onpointermove=null; };
 
 // ---------- дорожки ----------
@@ -99,7 +100,7 @@ const wide=o=>Math.max(5,Math.min(o.d,isHit(o.st,o)?.3:99)/span()*W);
 function draw(){ if(!song||!W) return; const p=E?E.pos():0; g.clearRect(0,0,W,H); const BAR=song.bar, eps=BAR/6;
   for(const r of rows){ if(!r.k){ g.fillStyle='#141b18'; g.fillRect(0,r.y,W,r.h); continue; } if(r.on&&!r.hit){ const h=(r.h-6)/(r.hi-r.lo+1); for(let m=r.lo;m<=r.hi;m++) if([1,3,6,8,10].includes(((m%12)+12)%12)){ g.fillStyle='#121816'; g.fillRect(0,r.y+3+(r.hi-m)*h,W,h); } } g.fillStyle='#1d2623'; g.fillRect(0,r.y+r.h-1,W,1); }
   for(let i=Math.floor(view.t/eps);i*eps<=view.t+span();i++){ const x=X(i*eps), bar=i%6==0; if(!bar&&view.bars>16) continue; g.fillStyle=bar?(i%48==0?'#53635c':'#303c37'):'#1a211f'; g.fillRect(x,bar?0:26,1,H); if(bar&&(view.bars<20||i%24==0)){ g.fillStyle='#a8b0a8'; g.font='13px "Alegreya Sans",sans-serif'; g.fillText(i/6+1,x+5,17); } }
-  for(const b of comp.claps) for(const q of[0,2]){ const x=X((b-1)*BAR+q*eps); if(x>-5&&x<W){ g.fillStyle='#e9e4d6'; g.fillRect(x,21,3,5); } }
+  for(const b of ver.claps) for(const q of[0,2]){ const x=X((b-1)*BAR+q*eps); if(x>-5&&x<W){ g.fillStyle='#e9e4d6'; g.fillRect(x,21,3,5); } }
   for(const r of rows) if(r.k){ const c=comp.places[r.n][1], off=!laneVol(r.n,r.i); for(const o of notes[r.n]) if(o.l==r.i&&!o.x) for(const s of[0,-song.loop]){ const x=X(o.t+s), w=wide(o); if(x>W||x+w<0||(s&&o.t+o.d<song.loop)) continue; const [y,h]=box(r,o), live=E.playing&&p>=o.t+s&&p<o.t+s+Math.max(.12,o.d);
       g.globalAlpha=off?.18:live?1:.42+.4*Math.max(0,Math.min(1,(o.G+20)/24)); g.fillStyle=live?'#fff':o.ed?'#ff9d6b':c; const hd=!r.hit&&o.att<.006?Math.max(5,Math.min(w,.3/span()*W)):w; if(hd<w){ const al=g.globalAlpha; g.globalAlpha=al*.28; g.fillRect(x+hd,y+h*.3,w-1-hd,Math.max(1,h*.4)); g.globalAlpha=al; } g.fillRect(x,y,hd-1,h);              // у щипка и удара яркое — само начало, хвост затухания бледный if(sel.has(o)){ g.globalAlpha=1; g.strokeStyle='#fff'; g.lineWidth=2; g.strokeRect(x-1,y-1,w+1,h+2); } g.globalAlpha=1;
       if(r.on&&!r.hit&&w>30&&h>10){ g.fillStyle='#0b100e'; g.font='12px "Alegreya Sans",sans-serif'; g.fillText('до ре♭ ре ми♭ ми фа соль♭ соль ля♭ ля си♭ си'.split(' ')[((Math.round(o.m)%12)+12)%12],x+4,y+h-2); } } }
