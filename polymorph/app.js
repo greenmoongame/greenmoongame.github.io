@@ -7,7 +7,7 @@
      x — удалённые, a — добавленные [имя, образец, секунда, высота, длина].
    Набор «Мои правки» лежит в этом браузере, а ссылкой его можно отдать другому.
    ===================================================================== */
-import {Engine,FIELDS} from './engine.js?d5f9b229';
+import {Engine,FIELDS} from './engine.js?28be580d';
 const $=i=>document.getElementById(i), esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'), PUB='https://greenmoongame.github.io/polymorph/', HOST=location.hostname.endsWith('github.io');       // на сайте к лентам приписываем отпечаток, чтобы браузер не подсунул старую из кэша
 const LS={get(k){ try{ return JSON.parse(localStorage.getItem(k)); }catch{ return null; } }, set(k,v){ try{ v?localStorage.setItem(k,JSON.stringify(v)):localStorage.removeItem(k); }catch{} }};
 const blank=()=>({c:{},x:[],a:[]}), count=e=>e?Object.keys(e.c).length+e.x.length+e.a.length:0;
@@ -103,7 +103,7 @@ let bars=[]; function meter(){ bars=[]; let i=0; for(const [n,d] of song.meter||
 const barOf=t=>{ let k=bars.length-1; while(k&&bars[k].i*song.beat>t+1e-6) k--; return k; };
 // части: [название, пояснение, длина в тактах]; без длины — все поровну
 const parts=()=>{ let b=0; return comp.parts.map(([a,t,n=comp.bars/comp.parts.length])=>({a,t,n,b:(b+=n)-n})); };
-function drawParts(){ const P=parts(); $('line').querySelectorAll(':scope>div:not([id])').forEach(d=>d.remove()); $('line').insertAdjacentHTML('afterbegin',P.map(p=>`<div${p.n/comp.bars<.12?' class="short"':''} title="${esc(p.a)}"><b>${esc(p.a)}<time>${mmss(p.b*song.bar)}</time></b><span>${esc(p.t)}</span>${ver.claps.includes(p.b+p.n)?'<i></i>':''}</div>`).join('')); $('line').style.gridTemplateColumns=P.map(p=>p.n+'fr').join(' '); }
+function drawParts(){ const P=parts(); $('line').querySelectorAll(':scope>div:not([id])').forEach(d=>d.remove()); $('line').insertAdjacentHTML('afterbegin',P.map(p=>`<div${p.n/comp.bars<.12?' class="short"':''} title="${esc(p.a+': '+p.t)}"><b>${esc(p.a)}<time>${mmss(p.b*song.bar)}</time></b><span>${esc(p.t)}</span>${ver.claps.includes(p.b+p.n)?'<i></i>':''}</div>`).join('')); $('line').style.gridTemplateColumns=P.map(p=>p.n+'fr').join(' '); }
 $('line').onpointerdown=e=>{ const L=$('line'), f=v=>{ const r=L.getBoundingClientRect(); seek((v.clientX-r.left)/r.width*song.loop); }; if(!ready) return; L.setPointerCapture(e.pointerId); f(e); L.onpointermove=f; L.onpointerup=L.onpointercancel=()=>L.onpointermove=null; };
 
 // ---------- дорожки ----------

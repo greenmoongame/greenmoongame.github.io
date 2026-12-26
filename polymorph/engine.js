@@ -11,7 +11,7 @@
    Партитура приходит файлом (см. export_studio.py), кода под неё нет.
    ===================================================================== */
 const db=x=>10**(x/20);
-export const FIELDS=['l','s','t','m','d','G','pan','att','rel','sw','gf','gl','det','vd','vf'];      // порядок чисел ноты в файле версии
+export const FIELDS=['l','s','t','m','d','G','pan','att','rel','sw','gf','gl','det','vd','vf','cr'];      // порядок чисел ноты в файле версии
 
 export class Engine{
   constructor(ctx){
@@ -82,8 +82,8 @@ export class Engine{
     const c=this.ctx, s=this.pick(st,e), d=dur??e.d, r1=2**((e.m+(e.det||0)/100-s.m)/12), r0=2**((e.m+(e.gf||0)+(e.det||0)/100-s.m)/12), gl=e.gl||0;
     const ate=el<gl?r0*el+(r1-r0)*el*el/2/gl:(gl?(r0+r1)/2*gl:0)+r1*(el-gl); if(ate>=s.d-.02) return;                       // сэмпл к этому моменту уже отзвучал
     const b=c.createBufferSource(); b.buffer=st.pack.buf; const pr=b.playbackRate; if(gl&&el<gl){ pr.setValueAtTime(r0+(r1-r0)*el/gl,when); pr.linearRampToValueAtTime(r1,when+gl-el); } else pr.setValueAtTime(r1,when);
-    const G=db(e.G)*s.g, g=c.createGain(), q=g.gain, sw=e.sw||0, env=x=>{ let a=x<e.att?.5-.5*Math.cos(Math.PI*x/e.att):1; if(x>=d){ const y=Math.min(1,(x-d)/e.rel); a*=(1-y)**2*(1-sw); } else if(sw) a*=1-sw+sw*Math.sin(Math.PI*x/d); return a*G; };
-    const pts=[e.att/2,e.att,d,d+e.rel/3,d+e.rel*2/3,d+e.rel]; if(sw) for(let i=1;i<10;i++) pts.push(d*i/10); q.setValueAtTime(env(el),when); if(el) { q.setValueAtTime(0,when); q.linearRampToValueAtTime(env(el+.03),when+.03); } for(const p of pts.sort((a,b_)=>a-b_)) if(p>el+(el?.031:0)) q.linearRampToValueAtTime(env(p),when+p-el);
+    const G=db(e.G)*s.g, g=c.createGain(), q=g.gain, sw=e.sw||0, cr=e.cr||0, env=x=>{ let a=(x<e.att?.5-.5*Math.cos(Math.PI*x/e.att):1)*(cr?10**(cr/20*Math.min(1,x/d)):1); if(x>=d){ const y=Math.min(1,(x-d)/e.rel); a*=(1-y)**2*(1-sw); } else if(sw) a*=1-sw+sw*Math.sin(Math.PI*x/d); return a*G; };
+    const pts=[e.att/2,e.att,d,d+e.rel/3,d+e.rel*2/3,d+e.rel]; if(sw||cr) for(let i=1;i<10;i++) pts.push(d*i/10); q.setValueAtTime(env(el),when); if(el) { q.setValueAtTime(0,when); q.linearRampToValueAtTime(env(el+.03),when+.03); } for(const p of pts.sort((a,b_)=>a-b_)) if(p>el+(el?.031:0)) q.linearRampToValueAtTime(env(p),when+p-el);
     let osc; if(e.vd){ osc=c.createOscillator(); const og=c.createGain(); osc.frequency.value=e.vf; og.gain.setValueAtTime(0,when); og.gain.linearRampToValueAtTime(e.vd*r1,when+.27); osc.connect(og); og.connect(pr); osc.start(when); }
     b.connect(g); g.connect(this.panTo(st,e.l,e.pan||0));
     const end=when+d+e.rel-el+.02; b.start(when,s.o+ate,s.d-ate); b.stop(end); const v={b,g,e,st,when,end,osc}; st.voices.add(v); b.onended=()=>{ st.voices.delete(v); g.disconnect(); osc?.stop(); }; return v;
