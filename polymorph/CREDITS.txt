@@ -1,6 +1,8 @@
 Музыка собрана из живых записей со свободными лицензиями.
 
 VSCO 2 Community Edition и Versilian Community Sample Library (VCSL) — CC0, Versilian Studios.
+Соло-виолончель — Karoryfer x bigcat cello, играет Kamila Borowiak (CC0).
+Классическая гитара — Spanish Classical Guitar, проект FreePats (CC0).
 Бандонеон — губная гармошка Hohner Super 64 из VCSL (CC0) и образцы аккордеона из банка MuseScore_General (MIT), текст лицензии ниже.
 
 MuseScore_General SoundFont — adaptation Copyright (c) 2018-2021 S. Christian Collins
